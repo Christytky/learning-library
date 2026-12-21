@@ -40,6 +40,9 @@ footer { color:#415d66; margin-top:1.5rem; font-size:.9rem }
 {% if item.name == 'the-10x-workbook.html' %}
 <h2>The 10x Workbook</h2>
 <p>Six lessons on growth strategy, a ten-question diagnostic and a 30-day plan to test your next move.</p>
+{% elsif item.name == 'scr-story-workbook.html' %}
+<h2>SCR Story Builder</h2>
+<p>Six lessons on executive communication, ten case studies, a practice lab and an editable slide builder.</p>
 {% else %}
 <h2>{{ item.basename | replace: '-', ' ' | replace: '_', ' ' | capitalize | escape }}</h2>
 {% endif %}
@@ -47,7 +50,7 @@ footer { color:#415d66; margin-top:1.5rem; font-size:.9rem }
 </a>
 {% endif %}
 {% endfor %}
-<footer>Workbook answers are stored in this browser. To move your progress between devices, use My data inside the workbook to export and import a backup.</footer>
+<footer>Workbook answers are stored in this browser. To move your progress between devices, use the backup and import tools inside each workbook.</footer>
 </main>
 </body>
 </html>

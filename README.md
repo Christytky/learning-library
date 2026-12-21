@@ -12,6 +12,14 @@ Interactive lessons, study notes and practical workbooks, organized by topic.
 
 To bring existing answers online, export a backup from the local workbook and import it in the online version using **My data**.
 
+## Communication
+
+[SCR Story Builder](communication/scr-story-workbook.html) teaches the Situation, Complication, and Resolution framework for executive presentations. It includes six lessons, writing exercises, ten case studies, reference notes, and a slide builder with editable PowerPoint and PDF export.
+
+[Open SCR Story Builder online](https://christytky.github.io/learning-library/communication/scr-story-workbook.html) · [PowerPoint template](communication/scr-slide-template.pptx)
+
+To move a saved SCR proposal between browsers, save an editable backup in the slide builder and restore the project using **My projects**.
+
 ### Publishing a workbook
 
 Add or update the finished standalone HTML file in a topic folder in this repository on the `main` branch. GitHub Pages automatically publishes it and lists new HTML materials on the public library homepage. Files in this repository are publicly accessible.
