@@ -22,10 +22,47 @@ To move a saved SCR proposal between browsers, save an editable backup in the sl
 
 ### Publishing a workbook
 
-Add or update the finished standalone HTML file in a topic folder in this repository on the `main` branch. GitHub Pages automatically publishes it and lists new HTML materials on the public library homepage. Files in this repository are publicly accessible.
+1. Add the finished standalone HTML file to a topic folder and commit it to `main`.
+2. Add optional metadata in [`_data/library.yml`](_data/library.yml) for its title, description, format, tags and any companion downloads.
+3. GitHub Pages automatically rebuilds the homepage. The new material appears under its topic even without a metadata entry.
+
+All files in this public repository are accessible to anyone.
+
+#### Topic folders
+
+| Folder | Topic |
+| --- | --- |
+| `productivity/` | Productivity & Execution |
+| `business-strategy/` | Business Strategy |
+| `communication/` | Communication |
+| `marketing/` | Marketing & Growth |
+| `leadership/` | Leadership & Management |
+| `ai-automation/` | AI & Automation |
+| `data-analysis/` | Data & Decision-Making |
+
+Use one topic folder for each HTML resource and add tags for related subjects. Only topics with published HTML materials appear on the homepage. New topic folders also work automatically. Add a display name to `topics` in the metadata file if desired.
+
+#### Optional material metadata
+
+Add a new entry under `materials` in `_data/library.yml`. The key is the file path from the repository root. For example:
+
+```yaml
+  productivity/time-blocking.html:
+    title: "Time Blocking"
+    description: "A practical guide to planning focused work."
+    format: "Study notes"
+    tags:
+      - "Focus"
+      - "Time management"
+    resources:
+      - title: "Weekly planning template"
+        path: "productivity/time-blocking-template.pdf"
+```
+
+The resource links appear when their files exist in the repository. Without metadata, the homepage derives the title from the HTML filename and uses the folder as its topic. Search and format filters update automatically.
 
 ### Using the workbook offline
 
-1. Open [the workbook file on GitHub](business-strategy/the-10x-workbook.html) and choose **Download raw file**.
+1. Open the relevant HTML file on GitHub and choose **Download raw file**.
 2. Open the downloaded HTML file in a browser. It works offline.
-3. Use **My data → Export backup** to save your answers before moving the file or switching browsers. Use **Import backup** to restore them.
+3. Use the workbook’s backup and import tools to move progress between browsers. For the 10x Workbook, use **My data**. For SCR Story Builder, export an editable backup from the slide builder and restore it via **My projects**.

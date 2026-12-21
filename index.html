@@ -4,53 +4,175 @@ layout: null
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Learning library</title>
-<style>
-* { box-sizing:border-box }
-body { margin:0; background:#f1f3f3; color:#0b2f3c; font:1rem/1.6 system-ui,sans-serif }
-header { background:#0b2f3c; color:white; border-bottom:5px solid #84ddda }
-main, header div { width:min(90%,900px); margin:auto }
-header div { padding:clamp(40px,8vw,85px) 0 }
-h1,h2 { font-family:Georgia,serif; font-weight:400; letter-spacing:-.03em; line-height:1.1; margin:0 }
-h1 { font-size:clamp(2.6rem,7vw,5rem) }
-h2 { font-size:clamp(1.6rem,4vw,2.2rem); margin-bottom:12px }
-main { padding:2.4rem 0 }
-a { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.7rem clamp(18px,4vw,32px); background:white; color:inherit; border-bottom:1px solid #cad7d4; text-decoration:none; overflow-wrap:anywhere }
-a:hover,a:focus-visible { background:#ddf3f1; outline:2px solid #086566 }
-small { display:block; color:#086566; font-weight:650; margin-bottom:.65rem; text-transform:capitalize }
-p { margin:0; color:#415d66; max-width:60ch }
-strong { color:#086566; white-space:nowrap }
-strong::after { content:""; display:inline-block; width:7px; height:7px; border:solid currentColor; border-width:2px 2px 0 0; transform:rotate(45deg); margin:0 3px 1px 8px }
-footer { color:#415d66; margin-top:1.5rem; font-size:.9rem }
-@media(max-width:560px){a{display:block}strong{display:block;margin-top:.8rem}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b2f3c">
+  <meta name="description" content="Browse interactive lessons, study notes and practical workbooks by topic.">
+  <title>Learning Library</title>
+  <link rel="stylesheet" href="{{ '/assets/library.css' | relative_url }}">
+  <script src="{{ '/assets/library.js' | relative_url }}" defer></script>
 </head>
 <body>
-<header><div><h1>Learning library</h1></div></header>
-<main>
-{% assign materials = site.static_files | sort: 'path' %}
-{% for item in materials %}
-{% if item.extname == '.html' or item.extname == '.htm' %}
-<a href="{{ item.path | relative_url | escape }}">
-<div>
-{% assign topic = item.path | split: '/' %}
-{% if topic.size > 2 %}<small>{{ topic[1] | replace: '-', ' ' | replace: '_', ' ' | escape }}</small>{% endif %}
-{% if item.name == 'the-10x-workbook.html' %}
-<h2>The 10x Workbook</h2>
-<p>Six lessons on growth strategy, a ten-question diagnostic and a 30-day plan to test your next move.</p>
-{% elsif item.name == 'scr-story-workbook.html' %}
-<h2>SCR Story Builder</h2>
-<p>Six lessons on executive communication, ten case studies, a practice lab and an editable slide builder.</p>
-{% else %}
-<h2>{{ item.basename | replace: '-', ' ' | replace: '_', ' ' | capitalize | escape }}</h2>
-{% endif %}
-</div><strong>Open</strong>
-</a>
-{% endif %}
-{% endfor %}
-<footer>Workbook answers are stored in this browser. To move your progress between devices, use the backup and import tools inside each workbook.</footer>
-</main>
+  <a class="skip-link" href="#library">Skip to the library</a>
+  <header class="hero">
+    <div class="page-width">
+      <h1>Learning Library</h1>
+      <p>Interactive lessons, study notes and practical tools for continuous learning.</p>
+    </div>
+  </header>
+
+  {% assign materials = site.static_files | sort: 'path' %}
+  {% assign discovered_topics = '|' %}
+  {% for item in materials %}
+    {% assign extension = item.extname | downcase %}
+    {% if extension == '.html' or extension == '.htm' %}
+      {% assign parts = item.path | split: '/' %}
+      {% if parts.size > 2 %}
+        {% assign slug = parts[1] %}
+        {% capture token %}|{{ slug }}|{% endcapture %}
+        {% unless discovered_topics contains token %}
+          {% assign discovered_topics = discovered_topics | append: slug | append: '|' %}
+        {% endunless %}
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+  {% assign detected_keys = discovered_topics | split: '|' %}
+  {% assign ordered_topics = '|' %}
+  {% for known in site.data.library.topics %}
+    {% assign slug = known[0] %}
+    {% if detected_keys contains slug %}
+      {% assign ordered_topics = ordered_topics | append: slug | append: '|' %}
+    {% endif %}
+  {% endfor %}
+  {% for slug in detected_keys %}
+    {% unless slug == '' %}
+      {% capture token %}|{{ slug }}|{% endcapture %}
+      {% unless ordered_topics contains token %}
+        {% assign ordered_topics = ordered_topics | append: slug | append: '|' %}
+      {% endunless %}
+    {% endunless %}
+  {% endfor %}
+  {% assign topic_keys = ordered_topics | split: '|' %}
+
+  <main id="library" class="page-width">
+    <section class="controls" id="controls" aria-label="Search and filter materials" hidden>
+      <div class="control-row">
+        <div class="search-field">
+          <label for="library-search">Search the library</label>
+          <div class="search-input">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="library-search" type="search" placeholder="Search titles, topics or tags" autocomplete="off">
+          </div>
+        </div>
+        <div class="format-field">
+          <label for="format-filter">Content format</label>
+          <select id="format-filter">
+            <option value="">All formats</option>
+          </select>
+        </div>
+      </div>
+      <div class="topic-control">
+        <div class="topic-control-header"><h2>Topics</h2><button type="button" class="reset-inline" id="reset-inline" hidden>Clear filters</button></div>
+        <div class="topic-buttons" role="group" aria-label="Filter by topic">
+          <button type="button" class="topic-button" data-topic-filter="" aria-pressed="true">All topics</button>
+          {% for slug in topic_keys %}
+            {% unless slug == '' %}
+              {% assign topic_label = site.data.library.topics[slug] %}
+              {% unless topic_label %}
+                {% assign topic_label = slug | replace: '-', ' ' | replace: '_', ' ' | capitalize %}
+              {% endunless %}
+              <button type="button" class="topic-button" data-topic-filter="{{ slug | escape }}" aria-pressed="false">{{ topic_label | escape }}</button>
+            {% endunless %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <div class="catalogue-heading">
+      <h2>Browse by topic</h2>
+      <p class="result-count" id="result-count" role="status" aria-live="polite"></p>
+    </div>
+    <div id="catalogue">
+      {% for slug in topic_keys %}
+        {% unless slug == '' %}
+          {% assign topic_label = site.data.library.topics[slug] %}
+          {% unless topic_label %}
+            {% assign topic_label = slug | replace: '-', ' ' | replace: '_', ' ' | capitalize %}
+          {% endunless %}
+          <section class="topic-section" data-topic="{{ slug | escape }}" data-topic-name="{{ topic_label | escape }}">
+            <div class="topic-heading">
+              <h3>{{ topic_label | escape }}</h3>
+              <span class="topic-count" aria-hidden="true"></span>
+            </div>
+            <div class="material-list">
+              {% for item in materials %}
+                {% assign extension = item.extname | downcase %}
+                {% assign parts = item.path | split: '/' %}
+                {% if parts.size > 2 and parts[1] == slug %}
+                  {% if extension == '.html' or extension == '.htm' %}
+                    {% assign material_path = item.path | remove_first: '/' %}
+                    {% assign material = site.data.library.materials[material_path] %}
+                    {% assign title = material.title %}
+                    {% unless title %}
+                      {% assign title = item.basename | replace: '-', ' ' | replace: '_', ' ' | capitalize %}
+                    {% endunless %}
+                    {% assign format = material.format | default: 'HTML resource' %}
+                    <article class="material-card" data-topic="{{ slug | escape }}" data-format="{{ format | escape }}" data-title="{{ title | escape }}">
+                      <div class="material-content">
+                        <p class="material-format">{{ format | escape }}</p>
+                        <a class="material-link" href="{{ item.path | relative_url | escape }}">
+                          <h4>{{ title | escape }}</h4>
+                          <span class="open-link" aria-hidden="true">Open <span>→</span></span>
+                        </a>
+                        {% if material.description %}
+                          <p class="description">{{ material.description | escape }}</p>
+                        {% endif %}
+                        {% if material.tags %}
+                          <div class="tags" aria-label="Related tags">
+                            {% for tag in material.tags %}
+                              <button type="button" class="tag-button" disabled data-tag="{{ tag | escape }}" aria-label="Search for {{ tag | escape }}">{{ tag | escape }}</button>
+                            {% endfor %}
+                          </div>
+                        {% endif %}
+                      </div>
+                      {% if material.resources %}
+                        {% capture resource_links %}
+                          {% for resource in material.resources %}
+                            {% assign resource_path = resource.path | prepend: '/' %}
+                            {% assign available = materials | where: 'path', resource_path | first %}
+                            {% if available %}
+                              <a class="download-link" href="{{ resource_path | relative_url | escape }}" download>
+                                <span class="download-icon" aria-hidden="true">↓</span>
+                                <span>{{ resource.title | escape }} <small>{{ available.extname | remove_first: '.' | upcase }}</small></span>
+                              </a>
+                            {% endif %}
+                          {% endfor %}
+                        {% endcapture %}
+                        {% assign resource_links = resource_links | strip %}
+                        {% unless resource_links == '' %}
+                          <div class="resources">{{ resource_links }}</div>
+                        {% endunless %}
+                      {% endif %}
+                    </article>
+                  {% endif %}
+                {% endif %}
+              {% endfor %}
+            </div>
+          </section>
+        {% endunless %}
+      {% endfor %}
+    </div>
+    <section id="empty-state" class="empty-state" hidden>
+      <h3>No matching materials</h3>
+      <p>Try a different search or clear your filters.</p>
+      <button type="button" id="clear-filters" class="reset-button">Clear filters</button>
+    </section>
+    {% if discovered_topics == '|' %}
+      <p class="empty-state">Learning materials will appear here as they are published.</p>
+    {% endif %}
+    <footer class="site-footer">
+      <p>Workbook answers are saved in your browser. Use each workbook’s backup and import tools to move progress between devices.</p>
+    </footer>
+  </main>
 </body>
 </html>
