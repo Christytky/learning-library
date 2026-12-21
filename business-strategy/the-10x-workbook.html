@@ -1,0 +1,1760 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>The 10x Workbook</title>
+<style>
+:root {
+  /* The cover, lesson openers, and matrix anchor the palette. */
+  --paper: #f1f3f3;
+  --sidebar: #e8eeee;
+  --surface: #ffffff;
+  --navy: #0b2f3c;
+  --ink: var(--navy);
+  --muted: #415d66;
+  --line: #d8e1df;
+  --teal-ink: #086566;
+  --pale-teal: #ddf3f1;
+  --aqua: #84ddda;
+  --cream: #fff9ee;
+  --brick: #8a352c;
+  --rose: #f9e8e3;
+  --ochre: #cc9d46;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --radius: 12px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scrollbar-color: #8ba8a8 var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 var(--sans); }
+::selection { background: var(--aqua); color: var(--ink); }
+:focus-visible { outline: 3px solid #087578; outline-offset: 4px; }
+[tabindex="-1"]:focus { outline: none; }
+a { color: var(--teal-ink); text-underline-offset: .2em; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button, select, summary, input[type="radio"] { cursor: pointer; }
+h1, h2, p { margin: 0; }
+h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.09; letter-spacing: -.035em; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 5.5vw, 4.7rem); }
+h2 { font-size: clamp(1.7rem, 3vw, 2.45rem); }
+h3 { font-size: 1rem; line-height: 1.35; margin: 0; }
+p { max-width: 68ch; }
+small { font-size: .85rem; }
+[hidden], #print-sheet { display: none !important; }
+.skip-link { position: fixed; top: .75rem; left: 1rem; z-index: 5; transform: translateY(-150%); background: var(--surface); padding: .65rem 1rem; }
+.skip-link:focus { transform: none; }
+.workspace { min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+.sidebar { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 29px 21px 23px; background: var(--sidebar); border-right: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 11px; padding: 1px 4px; margin: 0 0 43px; line-height: 1.13; font-weight: 760; letter-spacing: -.025em; color: var(--ink); text-decoration: none; }
+.brand-mark { display: grid; place-items: center; flex: 0 0 43px; height: 43px; border-radius: 8px; background: var(--navy); color: var(--aqua); font: 1.27rem/1 var(--serif); }
+.navigation { display: grid; gap: 5px; }
+.navigation a { display: block; padding: 10px 12px; border: 1px solid transparent; border-radius: 7px; font-size: .95rem; font-weight: 640; color: var(--muted); text-decoration: none; }
+.navigation a:hover { background: #dfeaea; color: var(--ink); }
+.navigation a[aria-current] { border-color: #bdd9d7; background: var(--pale-teal); color: var(--teal-ink); }
+.side-bottom { margin-top: auto; padding: 1.7rem 4px 0; }
+.progress-label { display: flex; justify-content: space-between; gap: .5rem; color: var(--muted); font-size: .79rem; font-weight: 670; }
+#progress-count, .top-status, .lesson-number { font-variant-numeric: tabular-nums; }
+progress { display: block; width: 100%; height: 6px; margin: .52rem 0 .8rem; border: 0; border-radius: 5px; appearance: none; background: #cfdddd; color: var(--teal-ink); overflow: hidden; }
+progress::-webkit-progress-bar { background: #cfdddd; }
+progress::-webkit-progress-value { background: #127b7e; }
+progress::-moz-progress-bar { background: #127b7e; }
+.save-status { color: var(--muted); font-size: .77rem; line-height: 1.45; }
+.content { min-width: 0; display: flex; flex-direction: column; }
+.topbar { min-height: 61px; padding: 0 clamp(23px, 4.25vw, 67px); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: .84rem; }
+#section-label { font-weight: 700; color: var(--ink); }
+#main { width: min(100%, 1250px); margin: 0 auto; padding: 34px clamp(23px, 4.25vw, 67px) 54px; flex: 1; }
+#main:focus { outline: none; }
+.site-footer { display: flex; flex-wrap: wrap; gap: .2rem .6rem; border-top: 1px solid var(--line); padding: 17px clamp(23px, 4.25vw, 67px); font-size: .8rem; color: var(--muted); }
+.hero { position: relative; isolation: isolate; display: grid; grid-template-columns: 1.35fr 1fr; align-items: stretch; overflow: hidden; background: var(--navy); color: var(--surface); border-radius: 16px; min-height: 315px; }
+.hero-copy { padding: clamp(27px, 4vw, 57px); padding-right: 0; }
+.hero h1 { max-width: 11ch; font-size: clamp(2.75rem, 5.5vw, 5rem); text-wrap: wrap; }
+.hero p { color: #d1e8e7; max-width: 44ch; margin: 1rem 0 1.55rem; }
+.hero-chart { position: relative; margin: 22px 22px 22px 10px; background-image: linear-gradient(90deg, var(--navy), transparent 32%), repeating-linear-gradient(transparent 0 35px, #84ddda32 35px 36px); }
+.chart-route, .chart-route::before, .chart-route::after { position: absolute; inset: 0; }
+.chart-route::before, .chart-route::after { content: ""; background: #7fdad6; }
+.chart-route::before { clip-path: polygon(24% 76%, 48% 53%, 48% 54%, 24% 77%); }
+.chart-route::after { clip-path: polygon(63% 53%, 86% 27%, 86% 28%, 63% 54%); }
+.chart-point { position: absolute; z-index: 1; font-size: .75rem; font-weight: 660; white-space: nowrap; color: #d8f0ef; }
+.chart-point::before { content: ""; position: absolute; width: 8px; height: 8px; border: 2px solid var(--navy); border-radius: 100%; background: var(--aqua); left: -4px; top: -4px; }
+.chart-point span { display: inline-block; padding: 6px 7px 4px 0; }
+.chart-point.start { left: 7%; top: 76.5%; }
+.chart-point.start::before { background: var(--ochre); }
+.chart-point.mid { left: 48%; top: 53.5%; }
+.chart-point.end { left: 86%; top: 27.5%; }
+.chart-point.start::after, .chart-point.mid::after { content: ""; position: absolute; top: 0; left: 4px; height: 2px; background: #7fdad6; }
+.chart-point.start::after { width: calc(17cqw - 4px); }
+.chart-point.mid::after { width: calc(15cqw - 4px); }
+.hero-chart { container-type: inline-size; }
+.chart-point.end span { position: absolute; bottom: 8px; right: -6px; padding-right: 0; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: .65rem; padding: 9px 15px; min-height: 44px; border: 1px solid transparent; border-radius: 7px; background: var(--teal-ink); color: white; text-decoration: none; font-weight: 700; font-size: .9rem; line-height: 1.3; text-align: center; }
+.button:hover { background: #074e51; }
+.button.secondary { color: var(--teal-ink); background: var(--surface); border-color: #789091; }
+.button.secondary:hover { background: var(--pale-teal); }
+.button.hero-action { color: var(--navy); background: var(--aqua); }
+.button.hero-action:hover { background: #a5eeeb; }
+.button.hero-action:focus-visible { outline-color: var(--aqua); }
+.button[disabled] { color: #49636a; background: #e6ecec; border-color: var(--line); cursor: default; }
+.arrow { display: inline-block; width: 14px; height: 10px; position: relative; flex: none; }
+.arrow::before { content: ""; position: absolute; top: 4px; left: 0; width: 13px; height: 1.5px; background: currentColor; }
+.arrow::after { content: ""; position: absolute; right: 1px; top: 1.4px; width: 6px; height: 6px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; transform: rotate(45deg); }
+.overview-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 31%); gap: clamp(22px, 3.35vw, 50px); margin-top: 36px; }
+.section-heading { margin: 0 0 15px; }
+.section-heading p, .intro p { margin-top: .65rem; color: var(--muted); }
+.lesson-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.lesson-list li { border-bottom: 1px solid var(--line); }
+.lesson-row { display: grid; grid-template-columns: 35px minmax(0, 1fr) auto 14px; align-items: center; gap: 13px; padding: 13px 3px; min-height: 62px; text-decoration: none; }
+.lesson-row:hover { background: #e5efef; }
+.lesson-number { color: var(--muted); font-size: .83rem; font-weight: 680; }
+.lesson-row strong { display: block; color: var(--ink); font-size: .98rem; line-height: 1.25; }
+.lesson-row small { color: var(--muted); }
+.lesson-row .row-time { white-space: nowrap; font-size: .78rem; }
+.lesson-row .arrow { justify-self: end; }
+.tools-rail { display: grid; align-content: start; gap: 23px; padding-top: 1px; }
+.tool-card { padding: 20px; border: 1px solid #c4dedd; border-radius: var(--radius); background: var(--pale-teal); }
+.tool-card.plan-card { border-color: var(--line); background: transparent; }
+.tool-card h3 { margin-bottom: .45rem; font-family: var(--serif); font-size: 1.34rem; font-weight: 400; letter-spacing: -.02em; }
+.tool-card p { font-size: .9rem; color: var(--muted); }
+.tool-card a { display: inline-flex; align-items: center; gap: .65rem; margin-top: .85rem; font-size: .87rem; font-weight: 720; }
+.intro { margin-bottom: clamp(22px, 4vw, 39px); }
+.intro h1 { max-width: 16ch; }
+.intro p { font-size: clamp(1.03rem, 2vw, 1.21rem); max-width: 64ch; }
+.meta { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .9rem; margin-top: .85rem; color: var(--muted); font-size: .85rem; }
+.lesson-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(205px, 29%); gap: clamp(21px, 3.3vw, 44px); }
+.lesson-body { min-width: 0; display: grid; gap: 34px; }
+.lesson-aside { align-self: start; padding: 19px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--sidebar); }
+.lesson-aside h2 { font-size: 1.4rem; }
+.lesson-aside ul { margin: .55rem 0 0; padding: 0; list-style: none; }
+.lesson-aside a { display: block; padding: .45rem 0; font-size: .92rem; }
+.ideas { display: grid; gap: 1rem; margin-top: 1rem; }
+.idea p { margin-top: .26rem; color: var(--muted); }
+.worked { padding: 21px; background: var(--pale-teal); border-radius: var(--radius); }
+.worked h2 { font-size: 1.5rem; }
+.worked p { margin-top: .55rem; }
+.panel { padding: clamp(17px, 2.5vw, 27px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.panel h2, .panel h3 { margin-bottom: .6rem; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: .8rem; font-weight: 700; }
+.choice-list { display: grid; gap: .53rem; }
+.choice { display: flex; align-items: flex-start; gap: .65rem; min-width: 0; padding: .65rem .75rem; border: 1px solid var(--line); border-radius: 7px; cursor: pointer; line-height: 1.42; }
+.choice:hover, .choice:has(input:checked) { background: var(--pale-teal); border-color: #719a9a; }
+input[type="radio"] { flex: none; accent-color: var(--teal-ink); inline-size: 1rem; block-size: 1rem; margin: .17rem 0 0; }
+.quiz-actions, .page-actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; margin-top: .9rem; }
+.feedback { margin-top: .85rem; padding: .65rem .8rem; border-radius: 7px; background: var(--pale-teal); color: var(--teal-ink); }
+.feedback.try { background: var(--cream); color: #654416; }
+.field { display: grid; gap: .35rem; min-width: 0; }
+.field label { font-weight: 700; font-size: .92rem; }
+.field .hint { margin-bottom: .15rem; color: var(--muted); line-height: 1.4; }
+.field textarea, .field input, .field select {
+  width: 100%; border: 1px solid #789091; border-radius: 7px; min-height: 44px;
+  background: var(--surface); padding: .6rem .72rem; caret-color: var(--teal-ink);
+}
+.field textarea { display: block; min-height: 76px; resize: vertical; line-height: 1.5; }
+.field :is(input, textarea)::placeholder { color: var(--muted); }
+.form-stack { display: grid; gap: 1rem; margin-top: .9rem; }
+.details { padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.details summary { font-weight: 700; color: var(--teal-ink); padding: .2rem 0; }
+.details p { margin: .4rem 0 .27rem; color: var(--muted); }
+.lesson-foot { border-top: 1px solid var(--line); padding-top: 1rem; }
+.lesson-foot p { margin-top: .65rem; color: var(--muted); font-size: .9rem; }
+.calc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-top: .85rem; }
+.calc-result { display: block; margin: .85rem 0 .45rem; padding: .65rem .75rem; background: var(--cream); border-radius: 7px; color: #654416; font-size: 1.05rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+.print-status { color: var(--muted); font-size: .88rem; }
+.diag-layout { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.diag-layout h2 { font-size: 1.55rem; }
+.matrix-target { margin: .8rem 0 .6rem; }
+.matrix { display: grid; grid-template-columns: minmax(58px, .8fr) repeat(3, minmax(0, 1fr)); gap: 5px; }
+.matrix-label { display: flex; align-items: center; min-width: 0; padding: 3px 2px; border-radius: 5px; background: var(--pale-teal); color: var(--ink); font-size: .74rem; font-weight: 710; line-height: 1.2; overflow-wrap: anywhere; }
+.matrix-label.column { justify-content: center; padding: 3px; background: var(--navy); color: var(--surface); }
+.matrix-choice { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .2rem; min-height: 67px; min-width: 0; padding: .45rem .42rem; width: 100%; border: 1px solid #91aaaa; border-radius: 7px; background: #f6f9f9; text-align: start; line-height: 1.2; }
+.matrix-target .matrix-choice { min-height: 50px; flex-direction: row; align-items: center; justify-content: space-between; }
+.matrix-choice strong { font-size: .75rem; overflow-wrap: anywhere; }
+.matrix-choice span { font-size: .67rem; color: var(--muted); }
+.matrix-choice:hover { border-color: var(--teal-ink); }
+.matrix-choice[aria-pressed="true"] { outline: 2px solid var(--teal-ink); outline-offset: -2px; }
+.matrix-choice:focus-visible { outline-offset: 2px; }
+.matrix-choice[data-value="yes"] { background: var(--pale-teal); }
+.matrix-choice[data-value="no"] { background: var(--rose); }
+.matrix-choice[data-value="no"] span { color: var(--brick); }
+.matrix-choice[data-value="unsure"] { background: var(--cream); }
+.matrix-choice[data-value="unsure"] span { color: #654416; }
+.diag-count { margin: .65rem 0 0; font-size: .82rem; color: var(--muted); }
+.diag-group { display: flex; justify-content: space-between; gap: .6rem; color: var(--muted); font-size: .79rem; margin-bottom: .42rem; }
+.diag-question { font-weight: 710; margin-bottom: .55rem; }
+.diag-detail .choice-list { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: .6rem 0 1rem; }
+.diag-detail .choice { justify-content: center; gap: .34rem; align-items: center; min-height: 44px; padding: .32rem; font-size: .84rem; }
+.diag-detail .choice input { margin: 0; }
+.diag-evidence { margin-top: .6rem; }
+.constraint { max-width: 820px; margin-top: 23px; }
+.constraint p + p { margin-top: .6rem; }
+.selection-status { min-height: 1.5em; margin-top: .6rem; color: var(--muted); font-size: .86rem; overflow-wrap: anywhere; }
+.notes-page, .plan-page { max-width: 890px; }
+.note-table { border-top: 1px solid var(--line); }
+.note-row { display: grid; grid-template-columns: minmax(150px, .34fr) 1fr; gap: 1.1rem; padding: .85rem 0; border-bottom: 1px solid var(--line); }
+.note-row dt { font-weight: 710; }
+.note-row dt a { color: var(--ink); }
+.note-row dd { margin: 0; color: var(--muted); }
+.note-row small { display: block; margin-top: .2rem; }
+.notes-section + .notes-section { margin-top: 2.05rem; }
+.notes-section h2 { margin-bottom: .65rem; }
+.notes-section p + p { margin-top: .55rem; }
+.plan-top { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.1rem; margin-bottom: 1rem; }
+.plan-panel { margin-top: 20px; }
+.plan-panel .form-stack { margin-top: 0; }
+.plan-panel h2 + .form-stack { margin-top: 1rem; }
+.plan-fields { counter-reset: plans; }
+.plan-fields label { counter-increment: plans; }
+.plan-fields label::before { content: counter(plans) ". "; color: var(--muted); font-variant-numeric: tabular-nums; }
+.plan-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.plan-extra .span { grid-column: 1 / -1; }
+.save-warning { padding: .6rem .75rem; margin-bottom: 1rem; background: var(--cream); color: #654416; border-radius: 7px; font-size: .86rem; }
+@media (max-width: 1050px) {
+  .workspace { grid-template-columns: 185px minmax(0, 1fr); }
+  .sidebar { padding-inline: 16px; }
+  .diag-layout { grid-template-columns: 1fr; max-width: 690px; }
+  .matrix-choice { min-height: 58px; }
+}
+@media (max-width: 800px) {
+  .workspace { display: block; }
+  .sidebar { position: static; min-height: auto; padding: 13px 18px 6px; border-right: 0; border-bottom: 1px solid var(--line); gap: .55rem; }
+  .brand { margin: 0; padding: 0; }
+  .brand-mark { flex-basis: 37px; height: 37px; }
+  .brand-break, .side-bottom { display: none; }
+  .topbar { min-height: 36px; font-size: .78rem; }
+  .navigation { display: flex; flex-wrap: wrap; gap: 3px 5px; }
+  .navigation a { display: flex; align-items: center; padding: 5px 10px; min-height: 44px; white-space: nowrap; font-size: .86rem; }
+  #main { padding-top: 20px; }
+  .lesson-layout { grid-template-columns: 1fr; }
+  .lesson-aside { grid-row: 1; }
+  .lesson-aside ul { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+}
+@media (max-width: 550px) {
+  #main { padding-inline: 15px; padding-bottom: 37px; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-copy { padding: 25px 22px; }
+  .hero h1 { font-size: clamp(2.6rem, 11.4vw, 3.55rem); }
+  .hero-chart { height: 100px; margin: -8px 20px 13px; background-size: 27px 27px; }
+  .overview-grid { grid-template-columns: 1fr; margin-top: 26px; }
+  .tools-rail { gap: 12px; }
+  .lesson-row { gap: .55rem; grid-template-columns: 26px minmax(0, 1fr) auto 14px; }
+  .lesson-row .row-time { font-size: .72rem; }
+  .lesson-row strong { font-size: .92rem; }
+  .diag-layout { gap: 13px; }
+  .panel:has(.matrix) { padding: 13px 10px; }
+  .matrix { grid-template-columns: minmax(70px, .8fr) repeat(3, minmax(0, 1fr)); }
+  .matrix-label:not(.column) { font-size: .69rem; }
+  .matrix-choice strong { font-size: .73rem; }
+  .note-row { grid-template-columns: 1fr; gap: .28rem; }
+  .calc-grid, .plan-extra { grid-template-columns: 1fr; }
+  .site-footer { padding-inline: 15px; }
+}
+@media print {
+  @page { margin: .55in; }
+  body { background: white; color: var(--ink); font: 10.5pt/1.42 var(--sans); }
+  .workspace, .skip-link { display: none !important; }
+  #print-sheet { display: block !important; }
+  #print-sheet h1 { font-size: 30pt; margin-bottom: .12in; }
+  #print-sheet h2 { font: 700 11pt/1.3 var(--sans); letter-spacing: 0; margin: 0 0 .035in; }
+  #print-sheet .print-item { border-top: 1px solid #b5c7c8; padding: .085in 0; break-inside: avoid-page; }
+  #print-sheet p { white-space: pre-wrap; overflow-wrap: anywhere; max-width: none; }
+  #print-sheet .print-attribution { color: var(--muted); margin-top: .16in; font-size: 8.5pt; }
+}
+
+/* Practice and review */
+.top-status { margin-left:auto; white-space:nowrap; }
+.backup { position:relative; color:var(--teal-ink); font-weight:650; flex:none; }
+.backup summary { padding:12px 0; }
+.backup div { position:absolute; top:100%; right:0; z-index:4; width:min(300px,86vw); background:white; box-shadow:0 10px 30px #0b2f3c22; border:1px solid var(--line); border-radius:10px; padding:18px; }
+.backup p { font-weight:400; color:var(--ink); }
+.backup button { margin-top:12px; width:100%; }
+#notice:not(:empty) { position:fixed; bottom:18px; z-index:5; max-width:min(480px,90vw); left:50%; transform:translateX(-50%); background:var(--navy); color:white; padding:13px 20px; border-radius:8px; }
+.reader { display:grid; gap:30px; max-width:760px; }
+.reader > *, .lesson-body > *, .form-stack > *, .reader, .lesson-body, .case { min-width:0; }
+.reader h2 { margin-bottom:12px; }
+#flash h3 { margin:15px 0; font-size:1.24rem; }
+.context, .activity, .study-row, .tally { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+.context { justify-content:flex-start; margin:12px 0 18px; font-size:.94rem; font-weight:650; }
+.context select, .activity select { min-height:44px; max-width:100%; background:white; color:var(--teal-ink); border:1px solid #789091; padding:7px; border-radius:6px; }
+#context-prompt, .target-line { padding:15px; background:var(--pale-teal); margin-bottom:16px; border-radius:8px; }
+.target-line { margin:18px 0; }
+.hero .resume-name { font-size:.87rem; color:var(--aqua); margin:12px 0 0; }
+.process { display:flex; align-items:stretch; margin:16px 0; border-radius:9px; overflow:hidden; }
+.process span { flex:1; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px; font-weight:650; font-size:.9rem; background:var(--navy); color:white; }
+.process span:nth-child(2) { background:#11545c; }
+.process span:last-child { background:var(--pale-teal); color:var(--navy); }
+.process i { color:var(--aqua); }
+.ideas { margin-top:24px; }
+.flags { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; border-top:1px solid var(--line); }
+.text-button { background:none; border:none; padding:6px 0; text-decoration:underline; text-underline-offset:3px; color:var(--teal-ink); font-size:.87rem; font-weight:640; min-height:38px; }
+.details > a + button { margin-left:15px; }
+details.panel > summary { font-size:1.05rem; font-weight:680; color:var(--teal-ink); }
+details[open].panel > summary { margin-bottom:14px; }
+.activity, .study-row, .entry, .candidate, .case { padding:18px 0; border-bottom:1px solid var(--line); }
+.case:last-child { border-bottom:none; padding-bottom:0; }
+.activity label { flex:1; min-width:140px; }
+.activity small, meter { display:block; color:var(--muted); }
+meter { width:100%; }
+meter::-webkit-meter-optimum-value { background:var(--teal-ink); }
+.answer, .calc-result { white-space:pre-line; overflow-wrap:anywhere; }
+.study-row a { flex-basis:100%; }
+.study-row label { font-weight:650; }
+input[type="checkbox"] { accent-color:var(--teal-ink); width:17px; height:17px; margin:0 7px 0 0; vertical-align:middle; }
+.notebook-controls { display:grid; gap:12px; margin-bottom:18px; }
+.notebook-controls .page-actions { margin:0; }
+.entry p, .candidate p, #primary-guide p { margin-top:6px; }
+.tally { margin:15px 0; justify-content:flex-start; }
+.tally span { padding:7px 11px; border-radius:6px; font-size:.88rem; background:var(--paper); }
+.tally span:first-child { background:var(--pale-teal); }
+.tally span:nth-child(2) { background:var(--rose); }
+.tally span:nth-child(3) { background:var(--cream); }
+.plan-panel summary small { margin-left:10px; color:var(--muted); }
+#primary-guide:empty { display:none; }
+@media(min-width:801px) {
+  .lesson-aside { position:sticky; top:16px; }
+  .sidebar { height:100dvh; overflow:auto; }
+}
+@media(max-width:650px) {
+  .topbar { gap:8px; padding:0 14px; }
+  .navigation { gap:0 4px; }
+  .navigation a { font-size:.82rem; padding:5px 7px; }
+  .process { flex-direction:column; }
+  .process span { padding:9px 13px; }
+  .process i { transform:rotate(90deg); }
+  .lesson-aside { padding:12px 16px; }
+  .lesson-aside small { display:none; }
+  .lesson-aside .flags { margin:0; }
+  .lesson-aside a { font-size:.84rem; }
+  .lesson-aside ul { margin:0; }
+  .lesson-body { gap:20px; }
+  #section-label { overflow-wrap:anywhere; }
+}
+
+
+.bar-line { display:grid; grid-template-columns: minmax(72px,1fr) 2fr minmax(60px,auto); align-items:center; gap:10px; font-size:.83rem; margin-top:9px; }
+.bar-line div { height:13px; background:#e6eeee; }
+.bar-line i { display:block; height:100%; background:var(--teal-ink); }
+.bar-line:first-child i { background:var(--navy); }
+.bar-line b { text-align:right; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+#comparison:not(:empty) { margin:20px 0; }
+.panel .case + .case { padding-top:24px; }
+.flags { gap:3px 15px; }
+@media(max-width:800px) {
+  .lesson-aside { grid-row:auto; }
+  .lesson-aside h2, .lesson-aside ul { display:none; }
+  .lesson-aside small { display:block; }
+  .lesson-aside .flags { border:0; margin:0; }
+}
+
+
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to workbook</a>
+<div class="workspace">
+  <aside class="sidebar" aria-label="Workbook navigation">
+    <a class="brand" href="#overview">
+      <span class="brand-mark" aria-hidden="true">10×</span>
+      <span>The 10x<br class="brand-break"> Workbook</span>
+    </a>
+    <nav class="navigation" aria-label="Workbook sections">
+      <a data-nav="overview" href="#overview">Home</a>
+      <a data-nav="lessons" href="#lessons">Lessons</a>
+      <a data-nav="practice" href="#practice">Practice</a>
+      <a data-nav="notes" href="#notes">Notebook</a>
+      <a data-nav="diagnostic" href="#diagnostic">Diagnostic</a>
+      <a data-nav="action-plan" href="#action-plan">Action plan</a>
+      <a data-nav="review" href="#review">Review</a>
+    </nav>
+    <div class="side-bottom">
+      <div class="progress-label"><label for="lesson-progress">Lessons complete</label><span id="progress-count">0 / 6</span></div>
+      <progress id="lesson-progress" max="6" value="0"></progress>
+      <p id="save-status" class="save-status">Answers save in this browser.</p>
+    </div>
+  </aside>
+  <div class="content">
+    <header class="topbar">
+      <span id="section-label">Lessons</span>
+      <span class="top-status" id="top-status">0 of 6 complete</span>
+      <details class="backup"><summary>My data</summary>
+        <div><p>Answers save in this browser for this file. Take a backup before moving devices or clearing browser data.</p>
+        <button class="button" id="backup">Export backup</button>
+        <button class="button secondary" id="restore">Import backup</button>
+        <input type="file" id="backup-file" accept=".json,application/json" hidden></div>
+      </details>
+    </header>
+    <div role="status" id="notice"></div>
+    <main id="main" tabindex="-1">
+      <noscript><p>Enable JavaScript in your browser to use lessons, practice questions, and saved exercises.</p></noscript>
+    </main>
+    <footer class="site-footer">Based on Eric Partaker’s ScaleOS® CEO Field Manual <span aria-hidden="true">·</span> <a href="#notes/source">Source &amp; page guide</a></footer>
+  </div>
+</div>
+<section id="print-sheet" aria-hidden="true"></section>
+<script>
+const lessons = [
+  {
+    id: "target", title: "Set a target that changes decisions", short: "Set the 10x target", minutes: "5–6", pages: "10–15",
+    takeaway: "Choose one measurable destination big enough to change the choices you make today.",
+    ideas: [
+      ["Give the target four parts", "Name the outcome, its current and desired levels, a deadline, and a guardrail. Revenue is one option. Profit, enterprise value, or measurable impact can work when it better reflects what you want."],
+      ["Work backward", "Picture the company at the destination. What must be true about its customers, economics, delivery capacity, and leadership? Compare those requirements with what you can observe today."],
+      ["Look for a decision it changes", "Ask which current activity you would stop or which new route you would explore if the target mattered. A target that leaves every investment and priority intact needs another look."]
+    ],
+    example: "Northline Safety Training earns $200,000 in annual recurring revenue (ARR). Its founder sets a target of $2 million ARR within 36 months while keeping gross margin at or above 55%. Working backward makes a question urgent: could delivery handle ten times the business if the founder still built each course by hand?",
+    question: "Which target gives Northline the clearest basis for making trade-offs?",
+    answers: [
+      ["Become the leading safety training company.", "That describes an ambition. A baseline, finish line, and guardrail would help the team decide which bets to make."],
+      ["Grow from $200k to $2M ARR in 36 months and keep gross margin at 55% or more.", "The team can measure progress, test whether the current model can support it, and reject growth that falls below its margin floor."],
+      ["Launch a partner program and build a new course portal.", "Those are possible routes. First define the result those investments need to produce."]
+    ],
+    correct: 1,
+    exercise: "Write one sentence your team could use to make a choice this week.",
+    fields: [
+      ["planTarget", "My 10x target", "From [baseline] to [target] by [date], while protecting [guardrail]."],
+      ["targetChoice", "A decision this target changes", "Which investment would you reconsider? Which route would you investigate?"]
+    ],
+    sample: "Reach $2M ARR from $200k in 36 months while keeping gross margin at 55% or more. Before we add courses, test whether one repeatable offer can serve multi-site employers.",
+    recall: "What are the four parts of a target you can act on?",
+    memory: "An outcome, a baseline and target level, a deadline, and a guardrail.",
+    next: "Review the model against the destination you just described."
+  },
+  {
+    id: "model", title: "Design a business capable of 10x", short: "Redesign the business", minutes: "6–8", pages: "16–21",
+    takeaway: "Find which part of your model would break first at the new scale, then test a plausible redesign.",
+    ideas: [
+      ["Answer five questions", "Who has the strongest need? What result will they pay for? How will you reach them at scale? How can you deliver consistently? Why would they choose you?"],
+      ["Change a lever that affects capacity or demand", "Narrow the segment, move upmarket, repackage or reprice, reach buyers through a new channel, redesign delivery, or remove founder dependency. Choose the lever that addresses your current ceiling."],
+      ["State the economics and test them", "Estimate delivery effort and margin as volume increases. Collect evidence of willingness to pay and of your ability to deliver before committing to the new model."]
+    ],
+    example: "Northline proposes an annual subscription for multi-site employers that need audit-ready training records. Safety consultants already serve those buyers. Standard modules and a repeatable setup could let Northline serve accounts faster, with customization limited to a few options. A small paid pilot can test demand and delivery effort together.",
+    question: "Which experiment tells Northline the most about whether the new model can scale?",
+    answers: [
+      ["Offer more bespoke courses to every industry.", "That may bring sales. It leaves the labor required per customer largely untested."],
+      ["Survey visitors about a new website design.", "That measures reactions to the website. The model depends on willingness to pay and repeatable delivery."],
+      ["Sell a standard subscription to a few multi-site employers and track setup time and margin.", "A paid pilot tests whether the intended customer buys the offer and whether the delivery model fits the economics."]
+    ],
+    correct: 2,
+    exercise: "Describe your best growth hypothesis and the model change it depends on.",
+    fields: [
+      ["growth", "Where growth is likely to come from", "Name a customer, the result they value, and a way to reach them."],
+      ["modelChange", "What needs to change", "Name the part of your model that must work differently at the target scale."],
+      ["modelEvidence", "First test and what you’ll measure", "What would a small test teach you about demand, delivery effort, or margin?"]
+    ],
+    sample: "Sell audit-ready training subscriptions to multi-site employers through safety consultants. Replace bespoke setup with a standard package. Run five paid setups and measure time to launch and staff hours per site.",
+    recall: "Which five decisions shape a model capable of scale?",
+    memory: "Customer, valuable outcome, reach, delivery, and why the buyer would choose you.",
+    next: "Decide which few bets deserve your resources."
+  },
+  {
+    id: "focus", title: "Concentrate on the work that moves results", short: "Find the vital few", minutes: "6–8", pages: "22–28",
+    takeaway: "Use evidence to choose a small number of bets, then free time and resources for them.",
+    ideas: [
+      ["Find where results concentrate", "Compare customers, offers, channels, or activities by outcomes such as margin, retention, or qualified demand. The 80/20 idea is a prompt to look for uneven results. Use your actual distribution."],
+      ["Break growth into drivers", "Qualified opportunities, win rate, and average contract value multiply. Choose drivers that fit your business and check assumptions about capacity, margin, retention, and how one driver might affect another."],
+      ["Commit to a real trade-off", "Choose what to stop, simplify, delegate, or defer. Name the capacity you’ll recover and put it on the calendar for your top bet."]
+    ],
+    example: "Northline sees that a handful of safety consultants send the best-fit prospects. The team prioritizes one partner pilot and pauses generic webinars. It uses the time recovered to interview consultant partners and test a referral handoff.",
+    question: "Which decision shows that Northline has actually concentrated its effort?",
+    answers: [
+      ["Pause generic webinars and use those hours to test the consultant channel.", "The team chose a specific bet, identified what will give way, and reassigned a real resource."],
+      ["Add the partner pilot to the list of initiatives.", "The pilot will compete for the same people and time. Name the work you’ll reduce and where that capacity will go."],
+      ["Stop exactly 80% of all activities.", "The ratio is a heuristic. Use observed value and obligations to decide which work deserves to stop."]
+    ],
+    correct: 0,
+    exercise: "Make one trade-off visible in this week’s calendar.",
+    fields: [
+      ["focusBet", "The bet I’ll prioritize", "What deserves more resources, and what evidence makes it a strong candidate?"],
+      ["focusStop", "Work I’ll stop, simplify, delegate, or defer", "Name the specific work and how much capacity you expect to recover."],
+      ["focusBlock", "Protected calendar block", "When will you use that capacity, and what will you produce?"]
+    ],
+    sample: "Prioritize the consultant channel based on referral fit. Pause two hours of webinar prep. Use Tuesday from 9 to 11 a.m. to design the handoff and agree on qualification criteria with two consultants.",
+    recall: "How can you tell whether an 80/20 decision changed the work?",
+    memory: "A specific activity gives way and people, time, or budget move to the higher-value bet.",
+    next: "Give someone clear ownership of the result."
+  },
+  {
+    id: "people", title: "Put ownership where results depend on it", short: "Assign outcome ownership", minutes: "5–7", pages: "29–34",
+    takeaway: "Start with the most important result and give its owner the authority to produce it.",
+    ideas: [
+      ["Design seats around critical outcomes", "Start with the strategy, name the results it depends on, define the roles accountable for those results, and then assess who can fill them. A critical seat may sit anywhere in the organization."],
+      ["Make ownership explicit", "Agree on the result, the decisions the owner can make, the measure, and the review rhythm. The manual distinguishes bringing options, recommending a decision, and owning the result within agreed limits."],
+      ["Build the capability you need", "Consider coaching someone into the role, redesigning ownership, standardizing work, automating repeatable steps, adding a partner, or hiring. First make the required result clear."]
+    ],
+    example: "Northline gives its operations lead ownership of onboarding. The lead can change the setup sequence within the standard package. Together they agree to track time to launch and staff hours per site every Friday. The founder handles requests for exceptions to the package.",
+    question: "Which handoff gives Northline’s operations lead real ownership?",
+    answers: [
+      ["Create a new checklist and send it to the founder for approval on every launch.", "The task moved, but routine decisions still depend on the founder."],
+      ["Own the onboarding result, decide the standard setup sequence, and review launch time each Friday.", "A result, decision rights, a measure, and a review rhythm let the lead move the work and stay accountable."],
+      ["Improve onboarding however you see fit.", "The broad freedom needs a shared definition of success, limits on decisions, and a time to review."]
+    ],
+    correct: 1,
+    exercise: "Write a handoff you could discuss with the person taking ownership.",
+    fields: [
+      ["peopleOutcome", "Outcome and one owner", "Who owns which result, and by when?"],
+      ["peopleRights", "Decision rights and limits", "Which decisions can they make? Which exceptions need escalation?"],
+      ["peopleReview", "Success measure and review rhythm", "Name the signal and when you’ll review it together."]
+    ],
+    sample: "Operations lead owns getting five pilot accounts live. They may redesign the setup sequence within scope. Review time to launch and staff hours per site on Fridays. Escalate requests that change the contract.",
+    recall: "What are the four parts of a handoff that transfers ownership?",
+    memory: "A defined outcome, decision rights, a success measure, and a review rhythm.",
+    next: "Change a habit that keeps decisions flowing back to you."
+  },
+  {
+    id: "self", title: "Lead at the level the next stage needs", short: "Change how you lead", minutes: "5–7", pages: "35–40",
+    takeaway: "Translate the leader you need to become into a behavior you can observe this week.",
+    ideas: [
+      ["Set a behavioral standard", "Describe what the company will need from its leader at the target scale. Pick a specific behavior such as setting a decision rule, developing a leader, or making a choice the team has been waiting for."],
+      ["Remove the reason work keeps coming back", "Review a recurring approval, rescue, or interruption. Clarify ownership or redesign the system that creates the escalation."],
+      ["Protect time for your highest-leverage contribution", "Define a concrete output, schedule focused work before reactive commitments, and track uninterrupted minutes. In your weekly review, look at what moved as well as how much time you spent on it."]
+    ],
+    example: "Northline’s founder is good at solving setup problems but keeps becoming the backup decision-maker. She agrees on an escalation rule with the operations lead and protects two morning blocks to learn whether partners can consistently bring suitable accounts.",
+    question: "Which change makes the founder’s new operating standard observable?",
+    answers: [
+      ["Tell the team she wants to act more strategically.", "The intention needs a behavior the team can see and use in a real decision."],
+      ["Ask for more updates on account setup.", "Additional updates could absorb more time. Define when the lead can move independently and when a review is useful."],
+      ["Route standard setup choices to the lead, then protect two partner-discovery blocks.", "The ownership rule changes how the team works, and the time blocks make the founder’s new priority visible."]
+    ],
+    correct: 2,
+    exercise: "Replace one recurring behavior with a specific operating rule.",
+    fields: [
+      ["selfRule", "Behavior I’ll replace and what I’ll do instead", "When [trigger], I will [new behavior] and give [owner] room to act."],
+      ["selfPriority", "Highest-leverage result I can advance", "What concrete result deserves my attention in the next 30 days?"],
+      ["selfBlock", "When I’ll do the focused work", "Book a block and choose how you’ll review progress and focused minutes."]
+    ],
+    sample: "When standard setup issues come to me, send them to the operations lead and reinforce the escalation rule. Protect Monday and Wednesday mornings to validate the consultant channel.",
+    recall: "How can you see whether your stated CEO priority is real?",
+    memory: "Look for a protected calendar block, a concrete output, and a weekly check on what moved and how much focused time you invested.",
+    next: "Use evidence to choose what is holding the whole system back."
+  },
+  {
+    id: "execute", title: "Work the constraint and reassess", short: "Work the constraint", minutes: "6–8", pages: "41–45",
+    takeaway: "Create a repeatable cycle of identifying, testing, and reviewing the factor that limits progress most.",
+    ideas: [
+      ["Diagnose against the destination", "The Altitude Matrix® pairs Company, Leadership, and Self with Elevate, Eliminate, and Execute. The 10x target plus the nine intersections give you ten questions. Record evidence for Yes, No, and Not sure."],
+      ["Choose one specific bottleneck", "A No makes an area worth investigating. A Not sure tells you what to learn. Ask which factor would raise overall performance the most if it improved. Describe the bottleneck in terms of an observable result."],
+      ["Treat the next move as a test", "Pick one intervention, give it an owner, define a signal and a review date, then act. At the review, update your diagnosis and repeat the cycle. The constraint can move as the business changes."]
+    ],
+    example: "Northline’s pilot signs eight accounts. Only three are live after 30 days, and setup logs show repeated manual rework. The team tests a standard checklist and welcome flow. It will review whether four of the next five accounts launch within ten days and use no more than two staff hours per site.",
+    question: "Given the pilot evidence, which next move most directly addresses the current constraint?",
+    answers: [
+      ["Test a standard onboarding workflow and measure launch time and staff effort.", "Signed accounts are stuck in setup. This test directly measures whether delivery is improving."],
+      ["Double partner lead volume immediately.", "More leads could create more signed accounts waiting for setup. Check that the current bottleneck can handle greater volume."],
+      ["Choose the matrix area with the most negative answers.", "The matrix surfaces candidates. The best choice depends on evidence about what is limiting progress."]
+    ],
+    correct: 0,
+    exercise: "Outline the next test. Use the diagnostic to choose the constraint it should address.",
+    fields: [
+      ["intervention", "Next move", "What small intervention could weaken the constraint or test your diagnosis?"],
+      ["measure", "What I’ll look for", "Name a threshold and the evidence that would change your mind."]
+    ],
+    sample: "Test a standard welcome flow on the next five accounts. Look for at least four launches within ten days and no more than two staff hours per site. If staff time is down but launches are still late, investigate other setup delays.",
+    recall: "What do you do after the main constraint gets weaker?",
+    memory: "Check the evidence, reassess the system against the target, and choose the factor that is now most limiting progress.",
+    next: "Run the diagnostic and turn the strongest evidence into one next move."
+  }
+];
+
+const diagnostics = [
+  ["target", "10x target", "", "Can we state a bold, measurable destination and the boundaries we’ll protect?", "Look for one agreed baseline, target level, deadline, and guardrail."],
+  ["model", "Scalable model", "Company · Elevate", "Can our offer, reach, and delivery support the target at viable economics?", "Look for paid demand, delivery capacity, or unit economics at greater volume."],
+  ["complexity", "Low-value work", "Company · Eliminate", "Have we removed low-value offers, customer work, and initiatives that compete for resources?", "Look for a specific decision that freed capacity and where the capacity went."],
+  ["plan", "80/20 plan", "Company · Execute", "Are the few highest-leverage moves clear, resourced, and underway?", "Look for named owners, allocated time or money, and a progress signal."],
+  ["talent", "Talent and standards", "Leadership · Elevate", "Do critical results have owners with the capability and standards the target requires?", "Look for explicit outcomes and evidence each owner can deliver at the new scale."],
+  ["alignment", "Misalignment", "Leadership · Eliminate", "Are we addressing shared-priority conflicts and persistent gaps in performance?", "Look for decisions that resolve conflicting priorities or recurring accountability gaps."],
+  ["results", "Accountability", "Leadership · Execute", "Are leaders delivering the results they own, with a clear way to review them?", "Look for agreed measures, actual results, and a regular review."],
+  ["identity", "Leadership identity", "Self · Elevate", "Is my behavior changing to meet what the next stage requires from me?", "Look for a recent decision that reflects the standard you set for yourself."],
+  ["distraction", "Distractions", "Self · Eliminate", "Have I removed distractions and work that can be dropped, simplified, or delegated?", "Look at your calendar and decisions that routinely find their way back to you."],
+  ["priority", "Protected focus", "Self · Execute", "Am I protecting enough time for my highest-leverage work?", "Look for scheduled blocks, focused minutes, and a result you can point to."],
+];
+
+const planFields = [
+  ["planTarget", "10x target", "What will move from which baseline to which target, by when? Include a guardrail."],
+  ["growth", "Likeliest source of growth", "Name the customer, valued outcome, and how you’ll reach them."],
+  ["modelChange", "What needs to change", "What capability, model change, or trade-off would make that growth possible?"],
+  ["constraint", "Primary constraint", "Write the bottleneck as a specific, observable limitation."],
+  ["intervention", "Highest-leverage next move", "What will you test or change to weaken the constraint?"]
+];
+
+// The cases, questions, and practice tools supplement the manual.
+const contexts = ["Business owner", "Team member", "New venture", "Personal project"];
+const guides = [
+  {
+    path: ["Choose a result", "Set a deadline", "Protect a boundary"],
+    why: "A clear finish line helps two people make the same trade-off even when they work independently.",
+    deeper: "A renovation firm wants ten times as many projects. If the owner must sign off each drawing, the goal implies ten times as many approvals. Work backward from the desired volume. How many drawings could a trained lead approve under a shared standard? Test that change on one project type.",
+    trap: "Counting more activity can reward busywork. Check whether the customer or business would value the result even if the activity disappeared.",
+    prompts: ["Which result could grow while your own working hours stay steady?", "Choose a team outcome you can influence. Which quality measure must hold?", "If you have zero customers, start with a first paid milestone. Use the measured result as a baseline for the next stage.", "Choose a result you can demonstrate, such as conversations held in a new language. Protect rest or study time."],
+    checks: [
+      ["A support team wants to resolve 10× as many issues. Which guardrail best protects customers?", ["Tickets opened per day", "Share of cases reopened within seven days", "Hours scheduled"], 1, "Reopened cases expose rushed resolutions. Volume and shift length describe workload."],
+      ["A new venture has no paying users. What makes a useful first step?", ["Set a dated first-sale milestone and measure a baseline", "Multiply current sales by ten", "Count all followers as customers"], 0, "Ten times zero stays zero. A first transaction establishes what buyers will actually pay for."],
+      ["A tutoring service wants ten times the completed courses at the same pass rate. Which question works backward?", ["Which ads can we run tomorrow?", "Can tutors work overtime?", "How many supported study groups would that outcome require?"], 2, "Start at the desired result, derive capacity needs, then compare them with current resources."]
+    ]
+  },
+  {
+    path: ["Find a buyer", "Define the value", "Test delivery"],
+    why: "A model that depends on custom work for every sale can make each new customer harder to serve.",
+    deeper: "A bakery sells celebration cakes one order at a time. Office managers need reliable birthday deliveries across locations. A monthly package with three recipes could make ordering simpler and batches more efficient. Before expanding, sell one month to two offices and track waste, delivery cost, and reorders.",
+    trap: "A larger audience can hide poor economics. Estimate what remains from each sale after the extra work and materials it requires.",
+    prompts: ["Which offer can you deliver repeatedly at a healthy margin?", "Treat the next team in your workflow as a customer. What would make your handoff easier to use?", "Which buyer has the strongest reason to pay for a small pilot today?", "Who benefits from your project? Which part can you reuse the next time?"],
+    checks: [
+      ["A design studio spends half its time rewriting nearly identical reports. What should it test?", ["A standard report with a paid custom section", "More lead generation", "A broader range of formats"], 0, "A reusable core tackles repeated labor. Check whether customers value the result and whether time falls."],
+      ["A software team needs evidence of willingness to pay. Which signal is strongest?", ["A waitlist signup", "A positive interview", "A paid trial at the proposed price"], 2, "An actual purchase tests the price directly. Interviews can help explain the choice."],
+      ["A meal service doubles orders. Each additional order costs $13 to fulfil and brings in $11. What comes first?", ["Buy more advertising", "Test a new price or delivery design", "Expand the service area"], 1, "Each additional order loses $2 before overhead. Test whether you can close that gap before expanding."]
+    ]
+  },
+  {
+    path: ["Compare results", "Choose a bet", "Free up time"],
+    why: "Priorities compete for a finite week. Choosing where to take time from makes the trade-off real.",
+    deeper: "An agency gets most leads from events, yet referrals produce the highest retained margin per staff hour. Compare like periods and count delivery time. Move a small block from events to referrals, then watch whether additional referrals stay profitable.",
+    trap: "A small activity may protect essential quality. Before cutting it, check what would fail if you stopped for a week.",
+    prompts: ["Which customers create the most contribution after service costs?", "Which recurring meeting could release time for your highest-impact deliverable?", "Which channel has produced genuine commitments per hour invested?", "Which practice session gives you the most observable improvement?"],
+    checks: [
+      ["A conversion rate rises from 20% to 34%. Which factor belongs in the calculator?", ["14", "1.14", "1.7"], 2, "Divide 34 by 20 to get 1.7. The change is 14 percentage points."],
+      ["A small account pays little but opens access to important buyers. What should you do before dropping it?", ["Check attributable referrals and service cost", "Drop it on revenue alone", "Keep every account indefinitely"], 0, "Include indirect value and actual effort when judging what deserves scarce capacity."],
+      ["A shop triples qualified leads, doubles average order value and halves conversion. What happens to new sales value?", ["6×", "3×", "1.5×"], 1, "Multiply 3 × 2 × 0.5. Changing one driver can affect another."]
+    ]
+  },
+  {
+    path: ["Name an outcome", "Grant authority", "Review results"],
+    why: "People can finish every assigned task and still need you to decide what happens next.",
+    deeper: "A hotel desk manager owns guest recovery. The manager may offer a replacement room within an agreed limit and escalates exceptions. A weekly review looks at resolution time and repeat complaints. If every case returns to the director, inspect the decision boundary first.",
+    trap: "Adding a person to an unclear role spreads confusion. Write down the result and decisions the role requires before choosing who fills it.",
+    prompts: ["Which decision keeps returning to you after a handoff?", "What decision rights do you need to own a result in your role?", "What can a partner or simple process handle before you hire?", "What could a collaborator own from start to finish? If working solo, set a rule for recurring decisions."],
+    checks: [
+      ["Your analyst brings three vendors and names a preferred option. You sign off. Which ownership level is this?", ["Own", "Recommend", "Bring options only"], 1, "The analyst offers a judgment while you retain approval."],
+      ["A recurring report takes hours because nobody agrees which numbers matter. What comes first?", ["Hire another analyst", "Automate every column", "Agree on the decision the report supports"], 2, "Clarify the outcome before adding capacity or automating steps."],
+      ["A retail lead can resolve returns under $80. A $95 exception arrives. What fits the handoff?", ["Escalate the exception with a recommendation", "Ask for approval for every future return", "Ignore the limit"], 0, "An exception follows the agreed boundary. Routine cases stay with the owner."]
+    ]
+  },
+  {
+    path: ["Spot a trigger", "Replace a habit", "Protect a block"],
+    why: "Every time you rescue a routine decision, the team gets another reason to wait for you.",
+    deeper: "A product lead rewrites every client email. She agrees on three quality criteria with the account lead and reviews a sample on Fridays. She spends the recovered mornings interviewing lost customers and brings one pricing decision to the next meeting.",
+    trap: "Protected hours can still produce little. End a block by naming what changed, what you learned, or which decision is ready.",
+    prompts: ["Which strategic decision needs your judgment this week?", "Which recurring interruption could become an agreed office hour or a shared answer?", "What assumption about your first buyer deserves uninterrupted time?", "What trigger interrupts your most valuable practice? Choose a replacement behavior."],
+    checks: [
+      ["A manager wants to become more decisive. Which action makes that visible?", ["Write ‘be decisive’ on a note", "Attend every meeting", "Set a decision deadline and name the evidence needed"], 2, "A deadline and evidence standard turn an intention into behavior colleagues can observe."],
+      ["A founder spent six focused hours on pricing but still has no recommendation. What should the next block produce?", ["More logged minutes", "A price to test and a reason for choosing it", "A longer reading list"], 1, "Time shows investment. A testable choice shows what the investment produced."],
+      ["You keep stepping in to rewrite proposals. Which change builds team capability?", ["Agree on criteria, assign ownership and review a sample", "Rewrite them after hours", "Take on the next proposal yourself"], 0, "Shared standards and sampling let the team exercise judgment while you monitor quality."]
+    ]
+  },
+  {
+    path: ["Find the limit", "Run one test", "Check again"],
+    why: "Improving a step that already has spare capacity can leave the total result exactly where it was.",
+    deeper: "A clinic has appointment slots but a long wait for intake. It simplifies one form for a week, measures completed visits, and checks for missing information. If intake speeds up while visits stay flat, it follows the next queue before committing more resources.",
+    trap: "The loudest complaint can be a symptom. Ask what would happen to total output tomorrow if the complaint vanished.",
+    prompts: ["What currently limits the customer outcome even when sales are strong?", "Where does work wait longest between teams? Ask the receiving team why.", "What uncertainty most prevents your first sale? Design a small test.", "What recurring obstacle blocks your next visible result? Change one condition for a week."],
+    checks: [
+      ["A workshop can cut 40, assemble 15 and pack 30 units a day. Demand is 50. Where do you test first?", ["Packing", "Assembly", "Cutting"], 1, "Assembly currently limits sustained output to 15 units a day."],
+      ["You are unsure whether customers will renew. What evidence helps most?", ["Renewal records for a recent eligible group", "Total website visits", "More internal opinions"], 0, "Observe the behavior in question and check how many customers were eligible to renew."],
+      ["Setup time falls by half but completed launches stay flat. How should you respond?", ["Keep cutting setup time indefinitely", "Double sales targets", "Trace the next delay and reassess the constraint"], 2, "Local improvement has yet to raise overall output. Check where work waits now."]
+    ]
+  }
+];
+
+// Each row gives a positive example, a gap, an uncertainty, a follow-up and a test.
+const coaching = [
+  ["Everyone cites the same target and margin floor.", "Two teams pursue conflicting definitions of growth.", "The baseline has never been measured.", "Which decision would change if everyone agreed on one outcome?", "Write one target and ask two people to choose between the same competing investments.", 0],
+  ["Paid pilots met the margin floor at higher volume.", "Each extra account requires another custom setup.", "Delivery effort per account is unknown.", "Which delivery step grows in direct proportion to sales?", "Run a standard package for five accounts. Track effort, margin and customer acceptance.", 1],
+  ["A low-value service was retired and the hours reassigned.", "Custom requests displace priority work each week.", "Nobody records support effort by offer.", "Which commitment consumes scarce capacity for the least benefit?", "Pause one optional request type for a week and measure time freed and customer impact.", 2],
+  ["A named owner has time and budget for the priority.", "Five projects compete for the same person.", "The team cannot name the priority’s weekly allocation.", "What has actually given way to fund the priority?", "Move one recurring block to the top bet and review the output on Friday.", 2],
+  ["The owner can handle higher volumes within quality limits.", "One critical role repeatedly needs rescue.", "The next-stage capability has never been tested.", "Is the gap skill, capacity or authority?", "Give one owner a short pilot with a clear standard and review the result together.", 3],
+  ["Two leads resolved their conflicting incentives.", "Sales promises custom work delivery cannot support.", "You have heard about friction but have no examples.", "Which conflicting commitments cause the same delay?", "Agree on a single acceptance rule and count exceptions for two weeks.", 3],
+  ["Every owner reports actual outcomes against targets.", "Updates list tasks while delivery slips.", "The measure has no current baseline.", "Who can change the result and what do they review?", "Give one result a named owner, threshold and weekly review.", 3],
+  ["You set a standard and let the lead make the call.", "You step in even within agreed limits.", "You cannot recall a recent decision that changed.", "Which part of your old role is hardest to let go of?", "Choose one recurring trigger and log how often you use the new response this week.", 4],
+  ["Routine requests reach an agreed owner.", "Your inbox dictates your mornings.", "You have no record of interruptions.", "Which interruption returns even after you resolve it?", "Track interruptions for three days and redirect the most frequent one.", 4],
+  ["Your calendar shows focused time and a completed decision.", "The priority keeps slipping behind meetings.", "You know hours booked but not hours actually used.", "What would only your focused attention unlock?", "Reserve two blocks and compare planned minutes with the concrete result at week’s end.", 4]
+];
+const milestones = [
+  [1, "Recall", "Explain the six ideas from memory, then turn over the cards.", "practice"],
+  [3, "Apply", "Choose one scenario and explain why the alternatives fall short.", "practice"],
+  [7, "Revisit", "Retry missed questions and revisit one decision you wrote down.", "notes"],
+  [30, "Reassess", "Compare results with your starting point and look for the next constraint.", "diagnostic"]
+];
+const weeks = [
+  ["Clarify", "Agree on a target, baseline and boundary."],
+  ["Diagnose", "Identify the strongest constraint and cite evidence."],
+  ["Experiment", "Run one small test with a named owner."],
+  ["Review", "Compare the result with the baseline and decide what comes next."]
+];
+
+function contextPicker() {
+  return `<div class="context"><label for="context">Apply this to</label>
+    <select id="context">${contexts.map((label, i) => `<option value="${i}" ${i === state.context ? 'selected' : ''}>${label}</option>`).join("")}</select></div>`;
+}
+
+function lessonIndex() {
+  return title("Choose a lesson", "Take the short path through the core ideas and one decision. Open the case, tool and extra practice when you want more depth.") +
+    contextPicker() + "<p class=scope-info>This choice tailors the prompts in each exercise. Your answers share one notebook and plan.</p>" + lessonList();
+}
+
+function pathway(index) {
+  const guide = guides[index];
+  return `<div class="process">${guide.path.map((step, i) => `<span>${step}${i < 2 ? arrow : ""}</span>`).join("")}</div>
+    <p>${guide.why}</p>
+    ${details("Go deeper with another case", guide.deeper)}
+    ${details("A common mistake", guide.trap)}`;
+}
+
+function numbers(inputs) {
+  return `<div class="calc-grid">${inputs.map(([id, label, fallback]) => `<div class="field">
+    <label for="${id}">${label}</label><input type="number" step="any" min="0" id="${id}" data-sim data-field="${id}" value="${escapeHTML(state.fields[id] ?? fallback)}"></div>`).join("")}</div>
+    <div id="comparison"></div><output class="calc-result" id="sim-result" aria-live="polite"></output>`;
+}
+
+const maps = [
+  ["buyer", "Best customer", "Who needs this urgently?"],
+  ["value", "Desired result", "What will they pay for?"],
+  ["reach", "Reach", "Which channel already has their trust?"],
+  ["delivery", "Delivery", "What can you repeat or simplify?"],
+  ["edge", "Reason to choose you", "What is uniquely useful to this buyer?"]
+];
+const activityData = [["Partner calls", 5, 55], ["Account expansion", 5, 25], ["Social posts", 12, 8], ["Meetings", 10, 5], ["Other work", 8, 7]];
+function simulation(i) {
+  const labels = ["Work backward from 10×", "Map your business model", "Allocate a 40-hour week", "Practise a handoff", "Audit your week", "Find the bottleneck"];
+  let body;
+  if (i === 0) body = `<p>Try a positive baseline and a time horizon in months. The milestones assume a constant compound rate to illustrate the pace required.</p>
+    ${numbers([["base", "Starting value", 200000], ["months", "Months", 36]])}<p>What would need to be in place halfway through? Write the decision below.</p>`;
+  if (i === 1) body = `<p>Fill in each step. Test your weakest assumption with a buyer before investing further.</p>
+    <div class="form-stack">${maps.map(row => field(row, "map")).join("")}</div>
+    <output id="model-summary" class="calc-result"></output>`;
+  if (i === 2) body = `<p>A fictional agency estimates revenue by activity. Choose where to invest more time. Check for indirect effects before changing support work.</p>
+    ${activityData.map(([label, hours, share], index) => `<div class="activity"><label for="activity${index}">${label}<small>${hours} hours · ${share}% revenue</small><meter min="0" max="100" value="${share}"></meter></label>
+      <select id="activity${index}" data-field="activity${index}" data-invest>${["Keep","Expand","Simplify","Delegate","Stop"].map(option => `<option ${option === state.fields["activity"+index] ? "selected" : ""}>${option}</option>`).join("")}</select></div>`).join("")}
+    <output id="allocation" class="calc-result"></output>${details("Compare your reasoning", "Partner calls and account expansion account for 80% of revenue in 25% of the week. Try moving two hours from routine meetings to these activities. Track whether the extra hours bring additional margin and whether coordination suffers.")}`;
+  if (i === 3) body = `<p>You give a store lead authority to approve returns up to $80. A customer asks for $65 back. Decide who makes the call.</p>
+    <div class="page-actions">${["I decide", "Lead recommends", "Lead decides"].map((name,n)=>`<button type="button" class="button secondary" data-handoff="${n}">${name}</button>`).join("")}</div>
+    <output id="handoff-result" aria-live="polite"></output>`;
+  if (i === 4) body = `<p>Compare hours you actually used last week. Count each hour once and separate routine work from focused work.</p>
+    ${numbers([["totalHours","Total hours",40],["adminHours","Routine hours",27],["focusedHours","Focused hours",4]])}<p>Which recurring request could you redirect to protect another block?</p>`;
+  if (i === 5) body = `<p>Move one stage at a time. Assume steady demand, no lost units and one pass through every stage. Enter daily capacity.</p>
+    ${numbers([["cut","Cut",40],["assemble","Assemble",15],["pack","Pack",30]])}<p>Try raising assembly capacity to 35. Where does the queue move?</p>`;
+  return `<details class="panel simulation"><summary>${labels[i]}</summary>${body}</details>`;
+}
+
+function recalculate() {
+  const result = document.getElementById("sim-result");
+  const map = document.getElementById("model-summary");
+  const allocation = document.getElementById("allocation");
+  if (map) {
+    const missing = maps.filter(([key]) => !state.fields[key]?.trim());
+    map.textContent = missing.length ? "Next, consider " + missing[0][1].toLowerCase() + " · " + (5 - missing.length) + " of 5" :
+      maps.map(([key,label]) => label + " — " + state.fields[key]).join("\n");
+  }
+  if (allocation) {
+    const selected = activityData.filter((row,i) => state.fields["activity"+i] === "Expand");
+    const total = column => selected.reduce((sum,row) => sum + row[column],0);
+    allocation.textContent = selected.length ? `Your expansion choices currently use ${total(1)} of 40 hours and account for ${total(2)}% of estimated revenue.` : "Select Expand to see the current time and revenue behind your choices.";
+  }
+  if (!result) return;
+  document.getElementById("comparison").replaceChildren();
+  const values = Array.from(main.querySelectorAll("[data-sim]"), input => input.valueAsNumber);
+  const [a,b,c] = values;
+  const fmt = value => value.toLocaleString(undefined, {maximumSignificantDigits: 5});
+  if (values.some(value => !Number.isFinite(value) || value < 0)) {
+    result.textContent = "Enter a non-negative number in every field.";
+  } else if (document.getElementById("base")) {
+    const valid = a > 0 && b >= 1 && Number.isInteger(b) && Number.isFinite(a * 10);
+    if (valid) drawComparison(["Start","Halfway","Target"],[a,a*Math.sqrt(10),a*10]);
+    result.textContent = valid
+      ? `Start · ${fmt(a)}\nMonth ${fmt(b/2)} · ${fmt(a * Math.sqrt(10))}\nMonth ${fmt(b)} · ${fmt(a * 10)}\nMonthly growth required · ${fmt(100 * Math.expm1(Math.log(10)/b))}%`
+      : "Use a positive baseline and at least one whole month.";
+  } else if (document.getElementById("totalHours")) {
+    const valid = a >= 1 && a <= 168 && b+c <= a;
+    if (valid) drawComparison(["Routine","Focused","Other"],[b,c,Math.max(0,a-b-c)]);
+    result.textContent = valid
+      ? `Focused work takes ${fmt(c/a*100)}% of the week. Other work takes ${fmt(Math.max(0,a-b-c))} hours. Reclaiming one quarter of routine work could free ${fmt(b/4)} hours.`
+      : "Enter 1–168 total hours. Routine and focused hours together must fit in the week.";
+  } else {
+    drawComparison(["Cut","Assemble","Pack"],values);
+    const capacity = Math.min(...values);
+    const limits = ["Cutting","Assembly","Packing"].filter((_,i) => values[i] === capacity);
+    result.textContent = `Sustained output · ${fmt(capacity)} units per day\nLimiting stages · ${limits.join(", ")}`;
+  }
+}
+
+const scenarios = [];
+lessons.forEach((lesson,i) => {
+  guides[i].checks.forEach(([question, choices, correct, reason], n) => {
+    scenarios.push({ id:lesson.id + "-" + n, topic:i, question, choices, correct, reason, final:n === 2 });
+  });
+});
+const finalCases = [4,2,0,5,1,3].map(i => scenarios[i*3+2]);
+function caseForm(item, isFinal = false) {
+  const choice = state.quizzes[item.id];
+  const done = Number.isInteger(choice);
+  const right = choice === item.correct;
+  return `<form class="case" data-case="${item.id}">
+    <fieldset><legend>${item.question}</legend><div class="choice-list">
+    ${item.choices.map((option,n) => `<label class="choice"><input type="radio" name="scenario" value="${n}" ${n === choice ? 'checked' : ''} required><span>${option}</span></label>`).join("")}
+    </div></fieldset>
+    <div class="page-actions"><button class="button secondary" type="submit">Check answer</button></div>
+    <div aria-live="polite"><p class="feedback ${right ? '' : 'try'}" ${done ? '' : 'hidden'}>${done ? caseMessage(item,right) : ""}</p></div>
+    ${isFinal && done ? `<a href="#lesson/${lessons[item.topic].id}">Revisit the lesson</a>` : ""}
+    </form>`;
+}
+function caseMessage(item,right) {
+  return (right ? "Correct. " : "Try again. ") + item.reason;
+}
+function extraPractice(i) {
+  return `<details class="panel"><summary>Two more practice questions</summary>
+    ${scenarios.filter(item => item.topic === i && !item.final).map(item => caseForm(item)).join("")}</details>`;
+}
+function finalScore() {
+  const tried = finalCases.filter(item => Number.isInteger(state.quizzes[item.id]));
+  const score = tried.filter(item => state.quizzes[item.id] === item.correct).length;
+  return `${tried.length} of 6 attempted · ${score} correct on your latest answers`;
+}
+function practiceView() {
+  return title("Practice", "Start with recall, try a decision in another industry, then check your understanding across all six lessons.") +
+    `<div class="reader"><section class="worked"><h2>Flashcards</h2><div id="flash"></div></section>
+    <section><h2>Scenario practice</h2>${lessons.map((lesson,i) => `<details class="details"><summary>${lesson.short}</summary>
+      ${scenarios.slice(i*3,i*3+2).map(item => caseForm(item)).join("")}</details>`).join("")}</section>
+    <section class="panel"><h2>Mixed assessment</h2><p id="score" role="status">${finalScore()}</p>
+      ${finalCases.map(item => caseForm(item,true)).join("")}
+      <div class="page-actions">${link("#review","Review my progress")}<button class="button secondary" id="retry-final">Reset mixed answers</button></div>
+    </section></div>`;
+}
+let cardIndex = 0;
+function showCard() {
+  const lesson = lessons[cardIndex];
+  document.getElementById("flash").innerHTML = `<p>${cardIndex+1} of 6 · ${lesson.short}</p>
+    <h3 tabindex="-1">${lesson.recall}</h3>
+    <details class="details"><summary>Reveal answer</summary><p>${lesson.memory}</p></details>
+    <div class="page-actions"><button class="button secondary" data-card="-1">Previous</button>
+    <button class="button" data-card="1">Next card</button>${flagButton("revise",lesson.id)}</div>`;
+}
+function flagButton(type,id) {
+  const on = Boolean(state[type][id]);
+  const label = type === "revise" ? (on ? "Remove from review" : "Mark for review") : (on ? "Remove bookmark" : "Bookmark");
+  return `<button class="text-button" data-flag="${type}" data-id="${id}">${label}</button>`;
+}
+function needsReview(lesson,i) {
+  const wrong = item => Number.isInteger(state.quizzes[item.id]) && state.quizzes[item.id] !== item.correct;
+  return state.revise[lesson.id] || wrong(lesson) || scenarios.some(item => item.topic === i && wrong(item));
+}
+function dayString(date = new Date()) {
+  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
+}
+function offsetDate(day) {
+  const date = new Date(state.start+"T12:00:00");
+  date.setDate(date.getDate()+day);
+  return dayString(date);
+}
+function reviewView() {
+  const due = lessons.filter(needsReview);
+  return title("Review your progress", "Revisit missed questions and check whether your experiment moved the result.") +
+    `<div class="reader">
+    <section class="panel"><h2>Revision list</h2>
+    ${due.length ? due.map(lesson => {
+      const missed = scenarios.filter(item => item.topic === lessons.indexOf(lesson) && state.quizzes[item.id] != null && state.quizzes[item.id] !== item.correct);
+      return `<div class="details"><a href="#lesson/${lesson.id}">${lesson.short}</a>
+      ${state.revise[lesson.id] ? flagButton("revise",lesson.id) : ""}
+      ${state.quizzes[lesson.id] != null && state.quizzes[lesson.id] !== lesson.correct ? "<p>Retry the knowledge check in the lesson.</p>" : ""}
+      ${missed.map(item => `<details class="details"><summary>Retry · ${item.question}</summary>${caseForm(item)}</details>`).join("")}</div>`;
+    }).join("") : '<p>Missed questions and lessons you mark for review will appear here.</p>'}
+    <div class="page-actions">${link("#practice","Open practice","secondary")}</div></section>
+    <section><h2>Suggested study schedule</h2><p>Dates count from your first visit to this edition. Check off a session when you finish it.</p>
+    ${milestones.map(([day,name,copy,route]) => `<div class="study-row"><label><input type="checkbox" data-session="${day}" ${state.sessions[day] ? 'checked' : ''}>Day ${day} · ${name}</label>
+    <small>${offsetDate(day)}</small><a href="#${route}">${copy}</a></div>`).join("")}</section>
+    <section><h2>Assessment history</h2><p>Save a snapshot before a new test. Compare it with the current diagnostic and plan.</p>
+    <div class="page-actions"><button class="button" data-snapshot>Save snapshot</button>${link("#diagnostic","Open diagnostic","secondary")}</div>
+    ${historyList()}</section></div>`;
+}
+function homePrompt() {
+  const due = milestones.find(([day])=>!state.sessions[day] && offsetDate(day) <= dayString());
+  const count = lessons.filter(needsReview).length;
+  const date = state.fields.reviewDate;
+  if (date && date <= dayString() && !state.fields.reviewNotes?.trim()) {
+    return `<p class="target-line">Experiment review · ${escapeHTML(date)} · <a href="#action-plan">Record results</a></p>`;
+  }
+  if (count || due) {
+    return `<p class="target-line">${count ? count+" lesson topics to revisit" : "Study session due · "+due[1]} · <a href="#review">Open review</a></p>`;
+  }
+  return "";
+}
+function drawComparison(labels,values) {
+  const chart = document.getElementById("comparison");
+  const peak = Math.max(...values);
+  chart.innerHTML = labels.map((label,i) => {
+    const percent = peak ? values[i] / peak * 100 : 0;
+    return `<div class="bar-line"><span>${label}</span><div><i style="width:${percent}%"></i></div>
+      <b>${values[i].toLocaleString(undefined,{maximumSignificantDigits:5})}</b></div>`;
+  }).join("");
+}
+
+function diagnosticGuide(i) {
+  const [yes,no,unsure] = coaching[i];
+  return details("How should I answer?", `<b>Yes</b> · ${yes}<br><b>No</b> · ${no}<br><b>Not sure</b> · ${unsure}`);
+}
+function assessmentReport() {
+  const area = document.getElementById("assessment-report");
+  if (!area) return;
+  const list = diagnostics.filter(([id]) => ["no","unsure"].includes(state.diagnostic[id]));
+  const counts = Object.keys(statusNames).map(key => {
+    const count = diagnostics.filter(([id]) => (state.diagnostic[id] || "") === key).length;
+    return `<span>${statusNames[key]} <b>${count}</b></span>`;
+  });
+  const missing = diagnostics.filter(([id]) => state.diagnostic[id] === "yes" && !state.fields["evidence-"+id]?.trim());
+  area.innerHTML = `<div class="tally">${counts.join("")}</div>
+    ${list.length ? list.map(row => {
+      const i = diagnostics.indexOf(row);
+      const [id, name] = row;
+      const [, , , probe, test, topic] = coaching[i];
+      const uncertain = state.diagnostic[id] === "unsure";
+      return `<div class="candidate"><h3>${name} · ${statusNames[state.diagnostic[id]]}</h3>
+        <p class="answer">${escapeHTML(state.fields["evidence-"+id]?.trim() || "Evidence still needed.")}</p>
+        <p><b>Ask yourself</b> · ${probe}</p>
+        <p>${uncertain ? "Gather evidence first. " + row[4] : test}</p>
+        <div class="page-actions"><button type="button" class="button secondary" data-pick="${id}">Choose this area</button>
+        <a href="#lesson/${lessons[topic].id}">Review lesson ${topic+1}</a></div></div>`;
+    }).join("") : "<p>Responses marked No or Not sure will appear here. If every answer is Yes, verify your weakest evidence and check where work actually waits.</p>"}
+    ${missing.length ? "<p>Evidence missing for Yes responses · " + missing.map(row => row[1]).join(", ") + "</p>" : ""}`;
+}
+function primaryGuide() {
+  const container = document.getElementById("primary-guide");
+  if (!container) return;
+  const index = diagnostics.findIndex(([id]) => state.primary === id);
+  if (index < 0) {
+    container.innerHTML = "";
+    return;
+  }
+  const [, , , probe, test, topic] = coaching[index];
+  container.innerHTML = `<p>${probe}</p><p><b>Possible test</b> · ${test}</p>
+    <a href="#lesson/${lessons[topic].id}">Revisit ${lessons[topic].short}</a>
+    <p>Check that your diagnosis and next move still fit this area when you change your choice.</p>`;
+}
+function planSteps() {
+  return `<section class="plan-panel"><h2>30-day implementation</h2>
+    <p>Use these checkpoints for the move above. Adjust the dates to suit your test.</p>
+    ${weeks.map(([label, hint],n) => {
+      const key = "week"+n;
+      return `<details class="details"><summary>Week ${n+1} · ${label} <small id="${key}-status">${escapeHTML(state.fields[key+"Status"] || "Planned")}</small></summary>
+        <div class="form-stack">${field([key+"Action","Action",hint])}
+        <div class="plan-extra">${field([key+"Owner","Owner","Who will do this?","text"])}
+        ${field([key+"Due","Due date","When will you check?","date"])}</div>
+        ${field([key+"Goal","Baseline and target","From what level to what result? Include the unit."])}
+        <div class="field"><label for="${key}Status">Status</label><select id="${key}Status" data-field="${key}Status">
+        ${["Planned","Underway","Blocked","Done"].map(value => `<option ${state.fields[key+"Status"] === value ? "selected" : ""}>${value}</option>`).join("")}</select></div>
+        ${field([key+"Actual","Actual result","What happened? Record the value and any surprises."])}
+        ${field([key+"Learn","Lessons and next action","What did you learn and what will you do next?"])}
+        </div></details>`;
+    }).join("")}
+    <div class="page-actions"><button class="button" data-snapshot>Save snapshot</button>${link("#review","Review history","secondary")}</div></section>`;
+}
+function historyList() {
+  if (!state.history.length) return "<p>Your saved assessments will appear here.</p>";
+  return state.history.slice().reverse().map((snap,i) => {
+    const oldArea = diagnostics.find(([id]) => id === snap.primary);
+    return `<details class="details"><summary>${state.history.length-i} · ${escapeHTML(new Date(snap.when).toLocaleString())} · ${oldArea?.[1] || "No area chosen"}</summary>
+      <p>Each row shows your saved answer followed by today’s answer.</p>
+      ${diagnostics.map(([id,name]) => `<p class="answer"><b>${name}</b> · ${statusNames[snap.diagnostic[id] || ""]} → ${statusNames[state.diagnostic[id] || ""]}<br>${escapeHTML(snap.fields["evidence-"+id])}</p>`).join("")}
+      ${decisionRows(snap.fields).map(([label,value])=>`<p class="answer"><b>${label}</b> · ${escapeHTML(value)}</p>`).join("")}</details>`;
+  }).join("");
+}
+function snapshot(reset) {
+  if (reset && !confirm("Save a copy of the current assessment and plan in Review, then clear the ten answers, evidence, constraint and test fields? Your target, learning notes and business model stay in place.")) return;
+  state.history.push({when:Date.now(), primary:state.primary, fields:{...state.fields}, diagnostic:{...state.diagnostic}});
+  if (reset) {
+    state.diagnostic = {};
+    state.primary = "";
+    state.diagIndex = 0;
+    for (const key of Object.keys(state.fields)) {
+      if (/^(week[0-3]|evidence-)/.test(key) || ["constraint","intervention","measure","owner","reviewDate","reviewNotes"].includes(key)) delete state.fields[key];
+    }
+  }
+  save();
+  if (reset || location.hash === "#review") render(true);
+  report(reset ? "Previous assessment saved in Review. Your next assessment is ready." : "Snapshot added to Review.");
+}
+
+function decisionRows(fields) {
+  const items = [...lessons.flatMap(lesson => lesson.fields), ...maps, planFields[3], ...planExtras.slice(0,2), ["reviewNotes","Review notes"]];
+  const labels = {Action:"Action",Owner:"Owner",Due:"Due date",Status:"Status",Goal:"Baseline and target",Actual:"Result",Learn:"Learning and next action"};
+  weeks.forEach(([week],i) => Object.entries(labels).forEach(([key,label]) => items.push(["week"+i+key,week+" · "+label])));
+  return items.filter(([key])=>fields[key]?.trim()).map(([key,label]) => [label,fields[key]]);
+}
+function notebookEntries() {
+  return lessons.map(lesson => [lesson.short, state.fields["notes-"+lesson.id] || ""]).filter(([,note])=>note.trim());
+}
+function entriesHTML(items, empty) {
+  return items.length ? items.map(([label,value]) => `<div data-searchable class="entry"><h3>${label}</h3><p class="answer">${escapeHTML(value)}</p></div>`).join("") : `<p>${empty}</p>`;
+}
+function notebook() {
+  return `<div class="notebook-controls"><div class="field"><label for="search-notes">Search the notebook</label><input id="search-notes" type="search" placeholder="Find a concept, note or decision"></div>
+    <label><input type="checkbox" id="saved-only"> Bookmarked concepts only</label>
+    <div class="page-actions"><button class="button secondary" data-print="notes">Print notebook / PDF</button><button class="button secondary" id="download-notes">Export notes</button></div>
+    <p id="search-total" role="status"></p></div>
+    <section class="notes-section"><h2>My notes</h2>${entriesHTML(notebookEntries(),"Use Add personal notes in any lesson to collect your observations here.")}</section>
+    <section class="notes-section"><h2>My decisions</h2>${entriesHTML(decisionRows(state.fields),"Your written exercises and action plan will appear here.")}</section>`;
+}
+function filterNotes() {
+  const query = document.getElementById("search-notes").value.trim().toLowerCase();
+  const only = document.getElementById("saved-only").checked;
+  let found = 0;
+  for (const section of main.querySelectorAll(".notes-section")) {
+    const entries = section.querySelectorAll("[data-searchable], details, .note-row");
+    let shown = 0;
+    for (const row of entries) {
+      row.hidden = !row.textContent.toLowerCase().includes(query) || (only && !state.bookmarks[row.dataset.topic]);
+      if (!row.hidden) shown++;
+    }
+    found += shown;
+    section.hidden = Boolean(query || only) && !shown;
+  }
+  document.getElementById("search-total").textContent = query || only ? (found ? found+" matching entries" : "No matches. Try clearing a filter.") : "";
+}
+
+function printableEntries(kind) {
+  if (kind === "notes") return [
+    ...lessons.map(l => [l.short+" · pp. "+l.pages,l.takeaway+" "+l.memory]),
+    ...notebookEntries(),...decisionRows(state.fields)
+  ];
+  return diagnostics.map(([key,name,group,question])=>[
+    name+" · "+statusNames[state.diagnostic[key] || ""],
+    question+"\n"+(state.fields["evidence-"+key] || "Evidence pending")
+  ]).concat([["Selected area",diagnostics.find(([id])=>id===state.primary)?.[1] || "Open"],["Constraint",state.fields.constraint || "To decide"]]);
+}
+
+function report(text) {
+  const live = document.getElementById("notice");
+  live.textContent = text;
+  clearTimeout(report.timer);
+  report.timer = setTimeout(()=>live.textContent="",6000);
+}
+function download(filename, content, type) {
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function exportBackup() {
+  download("10x-workbook-"+dayString()+".json", JSON.stringify({workbook:"10x-v2",state},null,2),"application/json");
+}
+const validArea = area => area === "" || diagnostics.some(row => row[0] === area);
+function validBackup(s) {
+  const record = (obj, test) => obj && typeof obj === "object" && !Array.isArray(obj) &&
+    Object.entries(obj).every(([key,value]) => !["constructor","prototype","__proto__"].includes(key) && test(value,key));
+  const validFields = data => record(data, v => typeof v === "string");
+  const validDiagnostic = data => record(data,(v,k)=>validArea(k) && ["yes","no","unsure"].includes(v));
+  return s && validFields(s.fields) && validDiagnostic(s.diagnostic) && validArea(s.primary) &&
+    Number.isInteger(s.diagIndex) && s.diagIndex >= 0 && s.diagIndex < 10 &&
+    Number.isInteger(s.context) && Boolean(contexts[s.context]) &&
+    typeof s.start === "string" && /^\d{4}-\d\d-\d\d$/.test(s.start) && Number.isFinite(Date.parse(s.start)) &&
+    record(s.quizzes,v=>Number.isInteger(v) && v>=0 && v<=2) &&
+    [s.completed,s.bookmarks,s.revise,s.sessions].every(map=>record(map,v=>typeof v==="boolean")) &&
+    Array.isArray(s.history) && s.history.every(h => h && Number.isFinite(h.when) && validFields(h.fields) && validArea(h.primary) && validDiagnostic(h.diagnostic));
+}
+async function importBackup(input) {
+  const file = input.files[0];
+  if (!file) return;
+  try {
+    const decoded = JSON.parse(await file.text());
+    if (decoded.workbook !== "10x-v2" || !validBackup(decoded.state)) throw Error();
+    if (!confirm("Replace the current workbook answers, progress and history with this backup? Export your current data first if you need both.")) return;
+    state = decoded.state;
+    save();
+    render(true);
+    report(storageAvailable ? "Workbook restored." : "Restored in this tab only. Download a backup before closing.");
+  } catch {
+    report("Couldn’t restore this file. Select a JSON backup exported by this workbook.");
+  } finally {
+    input.value = "";
+  }
+}
+
+function planningInputs() {
+  const rows = lessons.slice(2,5).flatMap(lesson => lesson.fields)
+    .filter(([key])=>state.fields[key]?.trim())
+    .map(([key,label])=>[label,state.fields[key]]);
+  if (!rows.length) return "";
+  return `<details class="details"><summary>Review your priorities, handoff and time commitments</summary>
+    ${entriesHTML(rows,"")}<p>Use these decisions to choose who owns the test and when it can happen.</p></details>`;
+}
+
+const storageKey = "scale-field-workbook-v1";
+const initial = () => ({
+  fields: {}, quizzes: {}, completed: {}, diagnostic: {}, primary: "", diagIndex: 0,
+  context: 0, bookmarks: {}, revise: {}, sessions: {}, start: dayString(), history: []
+});
+let storageAvailable = true;
+let state = initial();
+try {
+  const value = localStorage.getItem(storageKey);
+  if (value) state = { ...state, ...JSON.parse(value) };
+  localStorage.setItem(storageKey, JSON.stringify(state));
+} catch {
+  storageAvailable = false;
+}
+
+const main = document.querySelector("main");
+const arrow = '<i class="arrow" aria-hidden="true"></i>';
+const statusNames = { yes: "Yes", no: "No", unsure: "Not sure", "": "Open" };
+const compactMatrixLabels = { alignment: "Alignment", results: "Results", identity: "Identity", distraction: "Time sinks" };
+const routeLabels = { overview: "Home", lessons: "Lessons", practice: "Practice", review: "Review", notes: "Notebook", diagnostic: "Diagnostic", "action-plan": "Action plan" };
+const summaries = [
+  "Baseline, deadline, and guardrails",
+  "Customer, offer, reach, and delivery",
+  "Growth drivers and what to stop",
+  "Decisions, measures, and review",
+  "Protected time and leadership habits",
+  "Evidence, intervention, and review"
+];
+const planExtras = [
+  ["owner", "Owner", "One person accountable for the move.", "text"],
+  ["reviewDate", "Review date", "When will you look at the results?", "date"],
+  ["measure", "Success signal", "What result will you measure, and what threshold matters?"]
+];
+
+function escapeHTML(value = "") {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[character]));
+}
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    storageAvailable = true;
+  } catch {
+    storageAvailable = false;
+  }
+  document.getElementById("save-status").textContent = storageAvailable
+    ? "Answers save in this browser."
+    : "Saving is unavailable. Keep this tab open.";
+  const warning = document.querySelector(".save-warning");
+  if (warning) warning.hidden = storageAvailable;
+}
+
+function updateProgress() {
+  const count = lessons.filter(lesson => state.completed[lesson.id]).length;
+  document.getElementById("lesson-progress").value = count;
+  document.getElementById("progress-count").textContent = count + " / " + lessons.length;
+  document.getElementById("top-status").textContent = count + " of " + lessons.length + " complete";
+}
+
+function link(href, label, style = "") {
+  return '<a class="button ' + style + '" href="' + href + '">' + label + arrow + '</a>';
+}
+
+function title(text, lead, meta = "") {
+  return '<header class="intro"><h1 id="view-title" tabindex="-1">' + text + '</h1><p>' + lead +
+    '</p>' + (meta ? '<div class="meta">' + meta + '</div>' : '') + '</header>';
+}
+
+function field([key, label, hint, type = "textarea"], prefix = "work", value = state.fields[key] || "") {
+  const id = prefix + "-" + key;
+  const attributes = 'id="' + id + '" data-field="' + key + '" aria-describedby="' + id + '-hint"';
+  const control = type === "textarea"
+    ? '<textarea ' + attributes + ' rows="2">' + escapeHTML(value) + '</textarea>'
+    : '<input ' + attributes + ' type="' + type + '" value="' + escapeHTML(value) + '">';
+  return '<div class="field"><label for="' + id + '">' + label + '</label><small class="hint" id="' + id + '-hint">' + hint + '</small>' + control + '</div>';
+}
+
+function details(label, copy) {
+  return '<details class="details"><summary>' + label + '</summary><p>' + copy + '</p></details>';
+}
+
+function lessonList() {
+  return `<ol class="lesson-list">${lessons.map((lesson, index) => `
+          <li><a class="lesson-row" href="#lesson/${lesson.id}">
+            <span class="lesson-number">${String(index + 1).padStart(2, "0")}</span>
+            <span><strong>${lesson.short}</strong><small>${summaries[index]}</small></span>
+            <small class="row-time">${state.completed[lesson.id] ? "Complete" : lesson.minutes + " min"}</small>
+            ${arrow}
+          </a></li>`).join("")}
+        </ol>`;
+}
+
+function overview() {
+  const nextLesson = lessons.find(lesson => lesson.id === state.last && !state.completed[lesson.id])
+    || lessons.find(lesson => !state.completed[lesson.id]);
+  const completed = lessons.filter(lesson => state.completed[lesson.id]).length;
+  const nextButton = nextLesson
+    ? link("#lesson/" + nextLesson.id, completed || state.last ? "Continue lessons" : "Start lesson 1", "hero-action")
+    : !state.primary ? link("#diagnostic","Find my constraint","hero-action")
+    : state.fields.intervention?.trim() && state.fields.reviewDate ? link("#review","Review progress","hero-action")
+    : link("#action-plan", "Open my action plan", "hero-action");
+  return `
+    <section class="hero">
+      <div class="hero-copy">
+        <h1 id="view-title" tabindex="-1">Build for 10x.</h1>
+        <p>Learn to set a bolder target, find what is holding growth back, and choose one move to test.</p>
+        ${nextButton}
+        ${nextLesson && state.last ? `<p class="resume-name">Up next · ${nextLesson.short}</p>` : ""}
+      </div>
+      <div class="hero-chart" aria-hidden="true">
+        <div class="chart-route"></div>
+        <div class="chart-point start"><span>Set the target</span></div>
+        <div class="chart-point mid"><span>Find the constraint</span></div>
+        <div class="chart-point end"><span>Test a move</span></div>
+      </div>
+    </section>
+    ${homePrompt()}
+    <div class="overview-grid">
+      <section aria-labelledby="lessons-title">
+        <header class="section-heading"><h2 id="lessons-title">The six shifts</h2><p>Six short lessons. Read, practice, then write down a decision.</p></header>
+${lessonList()}
+      </section>
+      <aside class="tools-rail" aria-label="Apply the lessons">
+        <div class="tool-card">
+          <h3>Find your bottleneck</h3>
+          <p>Use ten evidence-based questions to choose the factor most limiting progress.</p>
+          <a href="#diagnostic">Open the diagnostic ${arrow}</a>
+        </div>
+        <div class="tool-card plan-card">
+          <h3>Decide what to do next</h3>
+          <p>Bring your answers into a printable plan with a next move and a review date.</p>
+          <a href="#action-plan">Open the action plan ${arrow}</a>
+        </div>
+      </aside>
+    </div>`;
+}
+
+function feedback(lesson, option) {
+  if (!Number.isInteger(option) || !lesson.answers[option]) return { className: "", message: "" };
+  return {
+    className: option === lesson.correct ? "" : " try",
+    message: (option === lesson.correct ? "Correct. " : "Try another choice. ") + lesson.answers[option][1]
+  };
+}
+
+function quiz(lesson) {
+  const option = state.quizzes[lesson.id];
+  const result = feedback(lesson, option);
+  return `
+    <section class="panel" id="quiz-section" tabindex="-1">
+      <h2>Check your understanding</h2>
+      <form data-quiz="${lesson.id}">
+        <fieldset><legend>${lesson.question}</legend>
+          <div class="choice-list">${lesson.answers.map(([answer], position) =>
+            `<label class="choice"><input type="radio" name="answer" value="${position}" required ${position === option ? "checked" : ""}><span>${answer}</span></label>`
+          ).join("")}</div>
+        </fieldset>
+        <div class="quiz-actions"><button class="button secondary" type="submit">Check answer</button></div>
+        <div aria-live="polite" aria-atomic="true"><p class="feedback${result.className}" id="quiz-feedback" ${result.message ? "" : "hidden"}>${result.message}</p></div>
+      </form>
+    </section>`;
+}
+
+function calculator() {
+  const fields = [
+    ["volumeFactor", "Opportunity volume", "e.g. 2.5 for 2.5×"],
+    ["winFactor", "Win rate", "e.g. 2 for 20% to 40%"],
+    ["priceFactor", "Contract value", "e.g. 2 for $10k to $20k"]
+  ];
+  return `
+    <section class="panel" id="calculator" tabindex="-1">
+      <h2>Try the multiplier</h2>
+      <p>Change the three factors to explore how they combine in the same sales period.</p>
+      <div class="calc-grid">${fields.map(([key, label, hint], index) => `
+        <div class="field"><label for="${key}">${label}</label><small class="hint" id="${key}-hint">${hint}</small>
+        <input type="number" inputmode="decimal" min="0" step="any" data-factor data-field="${key}" id="${key}" aria-describedby="${key}-hint" value="${escapeHTML(state.fields[key] ?? (index ? "2" : "2.5"))}"></div>`).join("")}
+      </div>
+      <output class="calc-result" id="calc-result" aria-live="polite"></output>
+      <p><small>Use the result as a hypothesis about new contracted annual value. Check that the implied win rate is possible and that delivery capacity, retention, and margin can support the change.</small></p>
+    </section>`;
+}
+
+function lessonView(lesson) {
+  const index = lessons.indexOf(lesson);
+  const complete = Boolean(state.completed[lesson.id]);
+  const later = lessons[index + 1];
+  const onPage = [
+    ["read-ideas", "Core ideas"], ["quiz-section", "Knowledge check"], ["exercise", "Apply it"]
+  ];
+  if (lesson.id === "focus") onPage.splice(2, 0, ["calculator", "Multiplier calculator"]);
+  return `
+    ${title(lesson.title, lesson.takeaway, '<span>Lesson ' + (index + 1) + ' of 6</span><span>' + lesson.minutes + ' min</span><a href="#notes/source">Manual pp. ' + lesson.pages + '</a>')}
+    <div class="lesson-layout">
+      <div class="lesson-body">
+        <section id="read-ideas" tabindex="-1">
+          <h2>Core ideas</h2>
+          ${pathway(index)}
+          <div class="ideas">${lesson.ideas.map(([heading, copy]) => '<div class="idea"><h3>' + heading + '</h3><p>' + copy + '</p></div>').join("")}</div>
+        </section>
+        <section class="worked"><h2>Northline in practice</h2><p>${lesson.example}</p></section>
+        ${quiz(lesson)}
+        ${extraPractice(index)}
+        ${simulation(index)}
+        ${lesson.id === "focus" ? calculator() : ""}
+        <section class="panel" id="exercise" tabindex="-1">
+          <h2>Apply it to your work</h2>
+          ${contextPicker()}
+          <p id="context-prompt" data-index="${index}">${guides[index].prompts[state.context]}</p>
+          <p>${lesson.exercise}</p>
+          ${lesson.id === "execute" ? '<a href="#diagnostic">Open the ten-question diagnostic</a>' : ""}
+          ${details("See a worked answer", lesson.sample)}
+          <div class="form-stack">
+            ${lesson.fields.map(item => field(item, "exercise")).join("")}
+            <details class="details" ${state.fields["notes-" + lesson.id] ? "open" : ""}><summary>Add personal notes</summary>
+              ${field(["notes-" + lesson.id, "Personal notes", "Capture an idea, a question, or a decision to revisit."], "lesson")}
+            </details>
+          </div>
+        </section>
+        <section class="lesson-foot" aria-label="Lesson progress">
+          <h2>Remember this</h2>
+          <ul>${lesson.ideas.map(([heading])=>`<li>${heading}</li>`).join("")}</ul>
+          <p>${lesson.next}</p>
+          <div class="page-actions">
+            <button type="button" class="button secondary" data-complete="${lesson.id}">${complete ? "Mark incomplete" : "Mark complete"}</button>
+            ${later ? link("#lesson/" + later.id, "Next lesson") : link("#diagnostic", "Open the diagnostic")}
+          </div>
+        </section>
+      </div>
+      <aside class="lesson-aside" aria-label="In this lesson">
+        <h2>In this lesson</h2>
+        <ul>${onPage.map(([id, label]) => '<li><a href="#' + id + '" data-jump="' + id + '">' + label + '</a></li>').join("")}</ul>
+        <div class="flags">${flagButton("bookmarks",lesson.id)}${flagButton("revise",lesson.id)}</div>
+        <small>Northline and the extra cases are fictional. Use them to practise the manual’s ideas.</small>
+      </aside>
+    </div>`;
+}
+
+function notesView() {
+  return `<div class="notes-page">
+    ${title("My notebook", "Review the six shifts, then test what you remember before opening an answer.")}
+    ${notebook()}
+    <section class="notes-section">
+      <h2>The six shifts at a glance</h2>
+      <dl class="note-table">${lessons.map(lesson => `
+        <div class="note-row" data-topic="${lesson.id}"><dt><a href="#lesson/${lesson.id}">${lesson.short}</a><small>Manual pp. ${lesson.pages}</small>${flagButton("bookmarks",lesson.id)}</dt><dd>${lesson.takeaway}</dd></div>`).join("")}</dl>
+    </section>
+    <section class="notes-section">
+      <h2>Recall without looking</h2>
+      <p>Say the answer in your own words, then reveal it.</p>
+      ${lessons.map(lesson => details(lesson.recall, lesson.memory)).join("")}
+    </section>
+    <section class="notes-section">
+      <h2>Quick-reference sheets</h2>
+      ${details("A target and a growth hypothesis", "The target defines what must become true and when. A growth hypothesis is a proposed route you can test and revise.")}
+      ${details("A priority and a resource decision", "A priority needs time, budget, or people. Name the lower-value activity that will give up those resources.")}
+      ${details("A matrix answer and a constraint", "Yes calls for evidence. No flags a possible constraint. Not sure flags a question to investigate. The primary constraint is the factor whose improvement would most increase system performance now.")}
+      ${details("A test and a review", "Agree on a result and review date before making the move. Review what changed, then revise the intervention or choose the next constraint.")}
+    </section>
+    <section class="notes-section" id="source" tabindex="-1">
+      <h2>Source and page guide</h2>
+      <p>Eric Partaker, <cite>How to 10x Your Company Without Working 10x Harder</cite>, ScaleOS® CEO Field Manual. Page references use the PDF page numbers.</p>
+      <p>Start with pp. 2–9 for the growth premise and an overview of The Altitude Matrix®. See pp. 42–45 for the diagnostic, the constraint-review cycle, and the one-page decision template. The manual’s research and methodology notes appear on pp. 48–49.</p>
+      <p>The supporting cases, figures, practice tools and review schedule are workbook additions. The cases are fictional. The manual uses a 10x target to stretch strategic thinking. Treat growth assumptions as hypotheses to test.</p>
+    </section>
+  </div>`;
+}
+
+function matrixButton(index) {
+  const [id, name, group] = diagnostics[index];
+  const answer = state.diagnostic[id] || "";
+  return `<button type="button" class="matrix-choice" data-diagnostic-index="${index}" data-value="${answer}" aria-pressed="${index === state.diagIndex}" aria-controls="diagnostic-detail" aria-label="${name}${group ? ', ' + group : ''}, ${statusNames[answer]}">
+    <strong>${compactMatrixLabels[id] || name}</strong><span>${statusNames[answer]}</span></button>`;
+}
+
+function diagnosticView() {
+  return `
+    ${title("Find the primary constraint", "Use the 10x target and nine Altitude Matrix® questions to decide what is most limiting progress.", '<a href="#notes/source">Manual pp. 7–8, 42–44</a>')}
+    ${state.fields.planTarget?.trim() ? `<div class="target-line answer"><b>Your target</b> · ${escapeHTML(state.fields.planTarget)}</div>` : ""}
+    <div class="diag-layout">
+      <section class="panel" aria-labelledby="matrix-title">
+        <h2 id="matrix-title">The Altitude Matrix®</h2>
+        <div class="matrix-target" id="matrix-target"></div>
+        <div class="matrix" id="matrix"></div>
+        <p class="diag-count" id="diag-count" aria-live="polite"></p>
+      </section>
+      <section class="panel diag-detail" id="diagnostic-detail" aria-labelledby="detail-heading"></section>
+    </div>
+    <section class="panel constraint"><h2 id="findings">Compare possible constraints</h2>
+      <div id="assessment-report"></div>
+      <div class="page-actions"><button class="button secondary" data-print="diagnostic">Print assessment / PDF</button>
+      <button class="button secondary" id="new-assessment">Save &amp; start new assessment</button></div>
+    </section>
+    <section class="panel constraint" aria-labelledby="constraint-title">
+      <h2 id="constraint-title">Choose one factor to work on</h2>
+      <p>Start with your No and Not sure answers. Which change would have the greatest effect on progress toward your target? Use the evidence to choose.</p>
+      <div class="form-stack">
+        <div class="field"><label for="primary">Likely constraint area</label><select id="primary" aria-describedby="selection-status"></select></div>
+        <p id="selection-status" class="selection-status" aria-live="polite"></p>
+        <div id="primary-guide"></div>
+        ${field(["constraint", "Describe the specific bottleneck", "Include what is stuck, what that costs, and a fact that supports your judgment."], "diagnostic")}
+      </div>
+      ${details("See a specific diagnosis", "Northline: Only 3 of 8 signed accounts went live within 30 days. Setup logs show repeated rework on custom requests, so manual setup is currently limiting live accounts.")}
+      <div class="page-actions">${link("#action-plan", "Open my action plan")}</div>
+    </section>`;
+}
+
+function renderMatrix(replace = true) {
+  const target = document.getElementById("matrix-target");
+  const matrix = document.getElementById("matrix");
+  if (replace) {
+    target.innerHTML = matrixButton(0);
+    matrix.innerHTML = '<span></span>' + ["Elevate", "Eliminate", "Execute"].map(name =>
+      '<span class="matrix-label column">' + name + '</span>').join("") +
+      ["Company", "Leadership", "Self"].map((name, row) =>
+        '<span class="matrix-label">' + name + '</span>' +
+        [1, 2, 3].map(column => matrixButton(row * 3 + column)).join("")).join("");
+  } else {
+    for (const button of document.querySelectorAll(".matrix-choice")) {
+      const index = Number(button.dataset.diagnosticIndex);
+      const [id, name, group] = diagnostics[index];
+      const answer = state.diagnostic[id] || "";
+      button.dataset.value = answer;
+      button.setAttribute("aria-pressed", String(index === state.diagIndex));
+      button.setAttribute("aria-label", [name, group, statusNames[answer]].filter(Boolean).join(", "));
+      button.querySelector("span").textContent = statusNames[answer];
+    }
+  }
+  const count = diagnostics.filter(([id]) => state.diagnostic[id]).length;
+  document.getElementById("diag-count").textContent = count + " of 10 answered";
+}
+
+function draftOptions() {
+  const groups = { candidates: [], remaining: [] };
+  for (const [id, name, area] of diagnostics) {
+    const answer = state.diagnostic[id] || "";
+    groups[answer === "no" || answer === "unsure" ? "candidates" : "remaining"].push(
+      '<option value="' + id + '">' + name + (area ? " · " + area : "") + " (" + statusNames[answer] + ")</option>"
+    );
+  }
+  const select = document.getElementById("primary");
+  select.innerHTML = '<option value="">Choose an area</option>' + (groups.candidates.length
+    ? '<optgroup label="Areas to investigate">' + groups.candidates.join("") + '</optgroup>'
+    : "") + (groups.remaining.length
+    ? '<optgroup label="Other areas">' + groups.remaining.join("") + '</optgroup>'
+    : "");
+  select.value = state.primary;
+  updatePrimaryEvidence();
+}
+
+function updatePrimaryEvidence() {
+  assessmentReport();
+  primaryGuide();
+  showEvidence();
+}
+function showEvidence() {
+  const status = document.getElementById("selection-status");
+  const evidence = state.fields["evidence-" + state.primary];
+  status.textContent = state.primary
+    ? (evidence?.trim() ? "Your evidence: " + evidence : "Add evidence to this question or describe what you need to learn.")
+    : "The area you choose will appear beside your written diagnosis in the action plan.";
+}
+
+function renderDetail(focus = false) {
+  const index = state.diagIndex;
+  const [id, name, area, question, hint] = diagnostics[index];
+  const target = document.getElementById("diagnostic-detail");
+  target.innerHTML = `
+    <div class="diag-group"><span>${area || "Destination"}</span><span>Question ${index + 1} of 10</span></div>
+    <h2 id="detail-heading" tabindex="-1">${name}</h2>
+    <fieldset><legend>${question}</legend>
+      <div class="choice-list">${["yes", "no", "unsure"].map(value => `
+        <label class="choice"><input type="radio" name="diagnostic-answer" data-diag-answer="${id}" value="${value}" ${state.diagnostic[id] === value ? "checked" : ""}><span>${statusNames[value]}</span></label>`).join("")}
+      </div>
+    </fieldset>
+    ${diagnosticGuide(index)}
+    <div class="diag-evidence">${field(["evidence-" + id, "Evidence or open question", hint], "matrix")}</div>
+    <div class="page-actions">
+      <button class="button secondary" type="button" data-diagnostic-index="${index - 1}" ${index === 0 ? "disabled" : ""}>Previous</button>
+      ${index < 9
+        ? '<button class="button" type="button" data-diagnostic-index="' + (index + 1) + '">Next question' + arrow + '</button>'
+        : '<a class="button" href="#findings" data-jump="findings">Compare answers' + arrow + '</a>'}
+    </div>`;
+  if (focus) {
+    const heading = document.getElementById("detail-heading");
+    heading.focus({ preventScroll: true });
+    if (window.innerWidth <= 1050) heading.scrollIntoView({ block: "center" });
+  }
+}
+
+function planView() {
+  const selected = diagnostics.find(([id]) => id === state.primary);
+  return `<div class="plan-page">
+    ${title("My next move", "Bring your decisions into one page you can revisit after your next test. Keep each answer short.")}
+    <div class="plan-top">
+      <button class="button" type="button" id="print-plan">Print plan</button>
+      <p class="print-status">You can save a PDF from your browser’s print dialog.</p>
+    </div>
+    <section class="panel plan-panel" aria-labelledby="plan-summary">
+      <h2 id="plan-summary">The decision</h2>
+      <p>These answers also appear in your lesson exercises and diagnostic. Edits here update those entries.</p>
+      ${selected ? '<p class="meta">Diagnostic area: ' + selected[1] + (selected[2] ? ' · ' + selected[2] : '') + '</p>' : ""}
+      <div class="form-stack plan-fields">${planFields.map(item => field(item, "plan")).join("")}</div>
+    </section>
+    <section class="panel plan-panel" aria-labelledby="test-review">
+      <h2 id="test-review">Test and review</h2>
+      ${planningInputs()}
+      <div class="form-stack plan-extra">
+        ${planExtras.slice(0, 2).map(item => field(item, "plan")).join("")}
+        <div class="span">${field(planExtras[2], "plan")}</div>
+        <div class="span">${field(["reviewNotes", "What changed at the review?", "Record what happened and decide whether to continue, adjust, or reassess the constraint."], "plan")}</div>
+      </div>
+    </section>
+    ${planSteps()}
+  </div>`;
+}
+
+function updateCalculator() {
+  const output = document.getElementById("calc-result");
+  if (!output) return;
+  const values = [...document.querySelectorAll("[data-factor]")].map(input => input.valueAsNumber);
+  const product = values.reduce((result, value) => result * value, 1);
+  const valid = values.every(value => Number.isFinite(value) && value >= 0) && Number.isFinite(product);
+  output.textContent = valid
+    ? values.map(value => value.toLocaleString(undefined, { maximumSignificantDigits: 6 })).join(" × ") + " = " +
+      product.toLocaleString(undefined, { maximumSignificantDigits: 6 }) + "× starting value"
+    : "Enter three non-negative factors in a practical range.";
+}
+
+function preparePrint() {
+  const sheet = document.getElementById("print-sheet");
+  const kind = location.hash.slice(1).split("/")[0];
+  if (kind === "notes" || kind === "diagnostic") {
+    const name = kind === "notes" ? "My notebook" : "My assessment";
+    sheet.innerHTML = "<h1>" + name + "</h1>" + printableEntries(kind).map(([label,answer]) =>
+      `<section class="print-item"><h2>${escapeHTML(label)}</h2><p>${escapeHTML(answer)}</p></section>`).join("");
+    return;
+  }
+  const selected = diagnostics.find(([id]) => id === state.primary);
+  const value = key => {
+    const answer = state.fields[key] || "";
+    if (key === "constraint" && selected) {
+      const area = [selected[1], selected[2]].filter(Boolean).join(" · ");
+      return answer.trim() ? area + "\n" + answer : area;
+    }
+    return answer.trim() || "To decide";
+  };
+  const item = ([key, label], ordinal = "") => '<section class="print-item"><h2>' +
+    (ordinal ? ordinal + ". " : "") + label + '</h2><p>' + escapeHTML(value(key)) + '</p></section>';
+  sheet.innerHTML = '<h1>My next move</h1>' +
+    planFields.map((entry, index) => item(entry, index + 1)).join("") +
+    planExtras.map(entry => item(entry)).join("") +
+    (state.fields.reviewNotes?.trim() ? item(["reviewNotes", "Review notes"]) : "") +
+    '<p class="print-attribution">The 10x Workbook · Based on Eric Partaker’s ScaleOS® CEO Field Manual, p. 45</p>';
+}
+
+function render(focus = false) {
+  const route = location.hash.slice(1);
+  const lesson = route.startsWith("lesson/") ? lessons.find(item => item.id === route.slice(7)) : undefined;
+  const showSource = route === "notes/source";
+  if (lesson) {
+    state.last = lesson.id;
+    save();
+  }
+  document.querySelector(".backup").open = false;
+  const section = lesson ? "lessons" : showSource ? "notes" : Object.hasOwn(routeLabels, route) ? route : "overview";
+  for (const nav of document.querySelectorAll("[data-nav]")) {
+    if (nav.dataset.nav === section) nav.setAttribute("aria-current", "location");
+    else nav.removeAttribute("aria-current");
+  }
+  document.getElementById("section-label").textContent = lesson ? "Lessons / " + lesson.short : routeLabels[section];
+  document.title = lesson ? lesson.short + " · The 10x Workbook" : routeLabels[section] + " · The 10x Workbook";
+  const sections = { overview, lessons:lessonIndex, practice:practiceView, review:reviewView, notes: notesView, diagnostic: diagnosticView, "action-plan": planView };
+  const warning = '<p class="save-warning" role="status"' + (storageAvailable ? ' hidden' : '') +
+    '>This browser couldn’t save your answers. Keep this tab open and print your action plan to keep a copy.</p>';
+  main.innerHTML = warning + (lesson ? lessonView(lesson) : sections[section]());
+  if (section === "diagnostic" && !lesson) {
+    renderMatrix();
+    renderDetail();
+    draftOptions();
+  }
+  updateProgress();
+  updateCalculator();
+  if (section === "practice") showCard();
+  recalculate();
+  if (showSource) {
+    const source = document.getElementById("source");
+    source.focus({ preventScroll: true });
+    source.scrollIntoView({ block: "start" });
+  } else if (focus) {
+    window.scrollTo(0, 0);
+    document.getElementById("view-title").focus({ preventScroll: true });
+  }
+}
+
+document.addEventListener("input", event => {
+  const control = event.target;
+  if (!control.dataset.field) return;
+  state.fields[control.dataset.field] = control.value;
+  if (control.hasAttribute("data-factor")) updateCalculator();
+
+  save();
+});
+
+document.addEventListener("change", event => {
+  const control = event.target;
+  if (control.hasAttribute("data-diag-answer")) {
+    state.diagnostic[control.dataset.diagAnswer] = control.value;
+    renderMatrix(false);
+    draftOptions();
+    save();
+  }
+  if (control.id === "primary") {
+    state.primary = control.value;
+    updatePrimaryEvidence();
+    save();
+  }
+  if (control.name === "answer") document.getElementById("quiz-feedback").hidden = true;
+});
+
+document.addEventListener("submit", event => {
+  const form = event.target;
+  if (!form.dataset.quiz) return;
+  event.preventDefault();
+  const lesson = lessons.find(item => item.id === form.dataset.quiz);
+  const chosen = Number(new FormData(form).get("answer"));
+  const result = feedback(lesson, chosen);
+  state.quizzes[lesson.id] = chosen;
+  const output = document.getElementById("quiz-feedback");
+  output.className = "feedback" + result.className;
+  output.textContent = result.message;
+  output.hidden = false;
+  save();
+});
+
+document.addEventListener("click", event => {
+  const jump = event.target.closest("[data-jump], .skip-link");
+  if (jump) {
+    event.preventDefault();
+    const target = document.getElementById(jump.dataset.jump || "main");
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start" });
+    return;
+  }
+  const button = event.target.closest("button");
+  if (!button || button.disabled) return;
+  if (button.hasAttribute("data-complete")) {
+    const id = button.dataset.complete;
+    state.completed[id] = !state.completed[id];
+    button.textContent = state.completed[id] ? "Mark incomplete" : "Mark complete";
+    updateProgress();
+    save();
+  }
+  if (button.hasAttribute("data-diagnostic-index")) {
+    state.diagIndex = Number(button.dataset.diagnosticIndex);
+    renderMatrix(false);
+    renderDetail(true);
+    save();
+  }
+  if (button.id === "print-plan") {
+    preparePrint();
+    window.print();
+  }
+});
+
+window.addEventListener("beforeprint", () => {
+  preparePrint();
+  document.getElementById("print-sheet").removeAttribute("aria-hidden");
+});
+window.addEventListener("afterprint", () => {
+  document.getElementById("print-sheet").setAttribute("aria-hidden", "true");
+});
+window.addEventListener("hashchange", () => render(true));
+render();
+save();
+
+document.addEventListener("submit", event => {
+  const form = event.target;
+  if (!form.dataset.case) return;
+  event.preventDefault();
+  const item = scenarios.find(q=>q.id === form.dataset.case);
+  const selected = Number(new FormData(form).get("scenario"));
+  const success = item.correct === selected;
+  state.quizzes[item.id] = selected;
+  save();
+  const feedback = form.querySelector(".feedback");
+  feedback.classList.toggle("try",!success);
+  feedback.textContent = caseMessage(item,success);
+  feedback.hidden = false;
+  if (location.hash === "#review" && success) {
+    feedback.textContent += " Cleared for your next review.";
+  }
+  const score = document.getElementById("score");
+  if (score) score.textContent = finalScore();
+});
+document.addEventListener("input", event => {
+  const input = event.target;
+  if (input.id === "search-notes") filterNotes();
+  if (input.dataset.field?.startsWith("evidence-")) {
+    assessmentReport();
+    if (input.dataset.field === "evidence-" + state.primary) showEvidence();
+  }
+  if (input.dataset.field?.endsWith("Status")) {
+    document.getElementById(input.dataset.field.replace("Status","-status")).textContent = input.value;
+  }
+  if (input.dataset.field) recalculate();
+});
+document.addEventListener("change", event => {
+  const input = event.target;
+  if (input.id === "context") {
+    state.context = Number(input.value);
+    save();
+    const prompt = document.getElementById("context-prompt");
+    if (prompt) prompt.textContent = guides[Number(prompt.dataset.index)].prompts[state.context];
+  }
+  if (input.id === "saved-only") filterNotes();
+  if (input.name === "scenario") input.form.querySelector(".feedback").hidden = true;
+  if (input.dataset.session) {
+    state.sessions[input.dataset.session] = input.checked;
+    save();
+  }
+  if (input.id === "backup-file") importBackup(input);
+});
+document.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const data = button.dataset;
+  if (data.flag) {
+    state[data.flag][data.id] = !state[data.flag][data.id];
+    save();
+    if (location.hash === "#review") {
+      render();
+      return;
+    }
+    const parent = button.parentNode;
+    button.outerHTML = flagButton(data.flag,data.id);
+    parent.querySelector('[data-flag="'+data.flag+'"]').focus({preventScroll:true});
+    if (document.getElementById("search-notes")) filterNotes();
+  }
+  if (data.card) {
+    cardIndex = (cardIndex+Number(data.card)+6)%6;
+    showCard();
+    document.querySelector("#flash h3").focus({preventScroll:true});
+  }
+  if (button.id === "retry-final" && confirm("Clear your six mixed assessment answers and try again?")) {
+    for (const item of finalCases) delete state.quizzes[item.id];
+    save();
+    render();
+    document.getElementById("score").scrollIntoView({block:"center"});
+  }
+  if (data.handoff) {
+    const output = document.getElementById("handoff-result");
+    output.className = "feedback";
+    output.textContent = [
+      "This keeps the owner as an approver. Which real exceptions require your judgment?",
+      "A recommendation can help during training. Your agreement already gives the lead authority in this case.",
+      "The lead can act within the limit. Review patterns at the next check-in and agree on what happens above $80."
+    ][Number(data.handoff)];
+  }
+  if (data.pick) {
+    const select = document.getElementById("primary");
+    select.value = data.pick;
+    select.dispatchEvent(new Event("change",{bubbles:true}));
+    select.focus();
+    select.scrollIntoView({block:"center"});
+  }
+  if (button.hasAttribute("data-snapshot")) snapshot(false);
+  if (button.id === "new-assessment") snapshot(true);
+  if (button.id === "backup") exportBackup();
+  if (button.id === "restore") document.getElementById("backup-file").click();
+  if (button.id === "download-notes") {
+    const notes = printableEntries("notes").map(([label,copy])=>label+"\n"+copy).join("\n\n");
+    download("10x-notes.txt", notes, "text/plain;charset=utf-8");
+  }
+  if (data.print) window.print();
+});
+
+</script>
+</body>
+</html>
