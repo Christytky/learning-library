@@ -1,0 +1,42 @@
+---
+layout: null
+ai_note: true
+title: "How can a phone summarise a meeting offline?"
+topic: "On-device AI"
+level: "Foundations"
+terms: "Training adjusts a model’s parameters. Inference uses them to produce an answer. Quantisation represents numbers at lower precision."
+trend: "Google opened up on-device generation to app developers through ML Kit. Hardware support and task quality still determine who benefits."
+profile: "Google Pixel 8 Pro · Recorder and Gemini Nano"
+tool: "ML Kit GenAI APIs for Android · see the developer guide in the lesson."
+---
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ page.title }}</title><link rel="stylesheet" href="study.css"><body><main>
+<nav><a href="./">← AI Knowledge</a><button id="theme">Change theme</button></nav>
+<article><header><small>DAY 01 &nbsp; / &nbsp; 26 DEC 2026 &nbsp; / &nbsp; PRODUCT STUDY</small><h1>{{ page.title }}</h1><p>You land after a long flight. Your phone is still in airplane mode. Could it turn yesterday’s recorded meeting into a list of decisions before you reach the gate?</p></header>
+<section><strong>Yes, if the phone already has the right model and software.</strong> The expensive work of teaching the model can happen elsewhere. Your phone needs enough memory and computing power to run that model on your meeting.</section>
+<h2>Two jobs, two different budgets</h2>
+<p>Imagine a chef developing a recipe. Every trial ends with a taste test and an adjustment. Once the recipe works, a different kitchen can cook from it without repeating those trials.</p>
+<p>During <strong>training</strong>, a language model predicts a piece of text, measures how far the prediction was from the target, and adjusts its internal numbers, called weights. Many repetitions produce a set of weights that captures patterns in language. Unlike a recipe, those numbers don’t spell out individual instructions a person could follow.</p>
+<p>During <strong>inference</strong>, the phone uses those weights to process the transcript and predict a short chunk of text called a token. It adds that token to the answer and repeats. Each new token changes what the model sees next. The weights usually stay fixed.</p>
+<h2>Inside Google’s Recorder</h2>
+<p>In December 2023, Google introduced offline summaries in Recorder on the Pixel 8 Pro using Gemini Nano. Think of this feature as two jobs you can test independently.</p>
+<details open><summary>1 &nbsp; Audio → transcript</summary><p>Speech recognition turns sound into words. Imagine “ship fifteen units” becoming “ship fifty units.” Even a faithful summary could now be wrong. Check the transcript against the recording.</p></details>
+<details><summary>2 &nbsp; Transcript → summary</summary><p>Imagine the transcript says “We could ship Friday if testing passes.” A summary that says “Shipping Friday” has dropped a condition. The transcript was accurate. The summariser changed the commitment.</p></details>
+<p>For a product team, those errors call for different fixes. Better audio capture may help with the first. For the second, show the sentence behind each decision so a reader can verify it before assigning work.</p>
+<h2>What fits in a phone?</h2>
+<p>Each weight takes space. Quantisation is like marking a ruler in centimetres instead of millimetres. You can represent a measurement with fewer possibilities, at the cost of some precision. Try changing the precision for a hypothetical seven-billion-weight model. These are illustrative numbers, not Pixel specifications.</p>
+<section class="lab"><small>WEIGHT STORAGE &nbsp; / &nbsp; 7 BILLION WEIGHTS</small><output id="size">14 GB · 16 bits</output><meter min="0" max="14" value="14" id="bar" aria-label="Weight storage in GB"></meter><label>Precision, from 4 to 8 to 16 bits<input id="bits" type="range" min="0" max="2" value="2"></label><div id="math">7 billion × 16 bits ÷ 8 bits per byte</div></section>
+<script>let bits=document.getElementById('bits');bits.oninput=()=>{let b=[4,8,16][bits.value];document.getElementById('size').textContent=7*b/8+' GB · '+b+' bits';document.getElementById('bar').value=7*b/8;document.getElementById('math').textContent='7 billion × '+b+' bits ÷ 8 bits per byte'}</script>
+<p>At four bits, the raw weights take 3.5 GB in decimal units. A phone with 4 GB of memory still has to fit its operating system, apps, quantisation metadata and temporary working data. A long transcript can consume more memory as the model keeps track of earlier tokens. File size alone cannot tell you whether the feature will run well.</p>
+<h2>Trend watch · From Pixel feature to developer tool</h2>
+<p>Google’s Android ML Kit now lets developers use Gemini Nano through a shared system service called AICore on supported devices. That gives other apps a way to build local features without shipping their own copy of a large model. It also ties their reach to supported devices and model availability.</p>
+<p><strong>What to watch</strong> &nbsp; Look for reliable operation on midrange phones and longer recordings. A demo on a flagship tells you little about either. Local summarisation also says nothing about whether an app separately syncs recordings to the cloud.</p>
+<h2>Would you build a dedicated recorder?</h2>
+<p>A phone already has microphones, storage and a screen. A new device could earn its place by capturing clearer speech across a noisy table. Before designing custom hardware, record the same consented discussion on both devices. Use the same transcription and summary software. Count wrong names, quantities and decisions, then time how long a person spends correcting each report.</p>
+<p>If a better microphone barely changes correction time, investigate the summary and review interface before investing in hardware. If the time saving is substantial, test whether customers will carry and charge another device for it.</p>
+<details><summary>Think it through · What would you promise offline?</summary><p>Consider recording, transcription, summarisation and calendar updates separately. Which steps can run with installed models? Which depend on up-to-date information from another service? A device could draft a calendar event offline and wait to sync it.</p></details>
+<h2>Read further</h2><ul>
+<li><a href="https://blog.google/products-and-platforms/devices/pixel/pixel-feature-drop-december-2023/">Google’s original Pixel announcement</a> · historical product claim</li>
+<li><a href="https://developer.android.com/ai/gemini-nano">Android’s Gemini Nano architecture</a> · how AICore fits in</li>
+<li><a href="https://developers.google.com/ml-kit/genai/">ML Kit developer guide</a> · supported tasks and devices</li>
+<li><a href="https://huggingface.co/blog/prismberry-technologies/fine-tuning-llms-with-lora-and-qlora">Quantisation and memory</a> · optional technical reading</li></ul>
+<footer><nav id="actions" data-day="2026-12-26"></nav><p>Completion starts your review schedule in this browser.</p><a href="./">Return to the archive →</a></footer></article></main><script src="study.js"></script></body></html>
