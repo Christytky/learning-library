@@ -1,0 +1,116 @@
+---
+layout: null
+ai_note: true
+title: "Can smart glasses read the right label offline?"
+topic: "On-device AI"
+level: "Foundations · 30 min"
+terms: "Inference uses learned weights to make a prediction. Quantisation maps many possible values onto fewer levels. Margin is the gap between the two leading scores. Abstention means declining to guess."
+trend: "Samsung describes phone-assisted eyewear, XREAL uses a wired compute puck, and Qualcomm demonstrated inference in the frames. Each design has a different dependency."
+profile: "Samsung intelligent eyewear, XREAL AURA and Qualcomm’s on-glass demonstration"
+tool: "Interactive rounding lab and cost-of-errors calculator"
+---
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ page.title }}</title><link rel="stylesheet" href="study.css"><body><main>
+<nav><a href="./">← AI Knowledge</a><button id="theme">Change theme</button></nav>
+
+<article><header><small>DAY 02 &nbsp; / &nbsp; 27 DEC 2026 &nbsp; / &nbsp; SUNDAY REVIEW</small>
+<h1>{{ page.title }}</h1>
+<p>You’re picking orders in a stockroom. Two nearly identical bins sit side by side. The glasses whisper “B17”. The label actually reads “B71”. You’ve saved three seconds and picked the wrong item.</p></header>
+<section><strong>Today’s decision</strong><p>Should the glasses speak immediately, ask for a second look, or pass the image to a phone? By the end you’ll have the numbers to defend one choice.</p>
+<ol><li><a href="#recall">0–4 min · Reconstruct the journey from pixels to speech</a></li>
+<li><a href="#round">4–12 min · Make a prediction flip by rounding weights</a></li>
+<li><a href="#test">12–21 min · Compare three builds on the same 1,000 scans</a></li>
+<li><a href="#watch">21–26 min · Check three hardware claims</a></li>
+<li><a href="#decide">26–30 min · Write an offline product promise</a></li></ol>
+<small>All stockroom data are fictional. The exercises and answers are built in. Allow time for the calculations before opening each explanation.</small></section>
+<small id="recall">00–04 MIN &nbsp; / &nbsp; RECALL</small>
+<h2>Where does the answer come from?</h2>
+<p>In <a href="2026-12-26.html">Day 1’s meeting recorder</a>, a wrong quantity could enter during transcription or summarisation. Here, the same detective work starts with a photograph. Cover the next section and draw four boxes. What has to happen between looking at the bin and hearing its name?</p>
+<section class="lab"><small>ONE POSSIBLE DESIGN</small>
+<p><strong>01 &nbsp; Capture</strong><br>Camera finds the rectangular label and crops it.</p>
+<p><strong>02 &nbsp; Recognise</strong><br>A vision model ranks candidate strings from the pixels.</p>
+<p><strong>03 &nbsp; Decide</strong><br>Software compares candidates with the local bin list and decides whether to ask for a clearer view.</p>
+<strong>04 &nbsp; Speak</strong><br>A local voice reads the accepted code.</section>
+<p>During training, labelled photographs help the model adjust its weights. During inference, the installed model applies those weights to a new crop. Step 3 can use ordinary rules. If a bin is renamed, you might update a local list in seconds without retraining the vision model.</p>
+<p>Imagine a stockroom with a cached list of yesterday’s bins. Today a worker adds B71. The model reads B71 correctly, but the software rejects the unfamiliar code and substitutes B17. Which evidence would reveal the fault?</p>
+<details><summary>Check your diagnosis</summary><p>Compare the crop, the recogniser’s ranked candidates, the list version and the chosen output. B71 leads before the lookup. The old list changes the result. A larger model cannot update yesterday’s list. Preserve the original reading and flag the unknown code for review.</p><p>One design improvement is to let a lookup reject an unknown code while requiring explicit evidence before substituting a different one. If a barcode already identifies the bin reliably, use that simpler baseline in your trial.</p></details>
+<small id="round">04–12 MIN &nbsp; / &nbsp; NUMERICAL LAB</small>
+<h2>How rounding changes a decision</h2>
+<p>Imagine weighing two envelopes on a kitchen scale. A difference of half a gram disappears when the scale displays whole grams. A model also combines many measurements. Round the ingredients before adding them and even the order of the totals can change.</p>
+<p>Start with yesterday’s storage rule. A hypothetical 120-million-weight recogniser needs 120 million × 16 ÷ 8 = <strong>240 MB</strong> of raw weights at 16 bits. Predict the sizes at 8 and 4 bits. The glasses reserve 100 MB for the application, of which 32 MB goes to other working memory. Which versions deserve a closer look?</p>
+<details><summary>Check the budget</summary><p>At 8 bits the weights take 120 MB. At 4 bits they take 60 MB. Only the 4-bit version clears this first check, with 8 MB left after the 32 MB reservation. Scales, padding and memory peaks could consume the remaining space. Test the actual runtime on the target chip. Here MB means one million bytes.</p></details>
+<h3>Two clues, two scores</h3>
+<p>For a tiny example, freeze the camera image and all the earlier processing. The last layer receives two clues, each with strength 1. Each candidate has a weight for each clue. Multiply each clue by its weight, then add the two contributions. The candidate with the higher score wins. The labelled answer is B71.</p>
+<section>
+<strong>B71</strong><p>1 × 0.54 + 1 × 0.54 = <strong>1.08</strong></p>
+<strong>B17</strong><p>1 × 0.56 + 1 × 0.46 = <strong>1.02</strong></p>
+<small>The lead is 0.06. These scores are arbitrary units, not probabilities.</small></section>
+<p>Take a minute to round each weight to the nearest tenth by hand. Add again. Then move the slider from fine to coarse. Watch both the winning label and the gap between the scores.</p>
+<section class="lab"><small>ROUNDING LAB &nbsp; / &nbsp; SAME IMAGE</small>
+<label>Step size · 0.01, 0.05, 0.10 or 0.20<input type="range" id="step" min="0" max="3" value="0" step="1"></label>
+<div id="scores" aria-live="polite"></div><output id="winner" for="step"></output>
+<small>These decimal steps illustrate rounding. They do not correspond directly to specific bit widths.</small></section>
+<script>
+(()=>{
+const byId=id=>document.getElementById(id), slider=byId('step'),fmt=n=>(n/100).toFixed(2);
+function update(){
+const step=[1,5,10,20][+slider.value],q=x=>Math.round(x/step)*step;
+const a=q(54)*2,b=q(56)+q(46);
+byId('scores').innerText='Step '+fmt(step)+'\nB71   '+fmt(q(54))+' + '+fmt(q(54))+' = '+fmt(a)+'\nB17   '+fmt(q(56))+' + '+fmt(q(46))+' = '+fmt(b);
+byId('winner').textContent=(a===b?'Tie':a>b?'B71':'B17')+' · gap '+fmt(Math.abs(a-b));
+}slider.oninput=update;update()})();
+</script>
+<details><summary>Why does the wrong answer win at 0.10?</summary>
+<p>B71 falls to 0.50 + 0.50 = 1.00. B17 rises to 0.60 + 0.50 = 1.10. The first score loses 0.08 and the second gains 0.08. Together they erase a 0.06 lead and create a 0.10 lead in the opposite direction. The wrong answer now wins by a wider margin than the original correct answer.</p>
+<p>At 0.20, B71 comes back ahead, 1.20 to 1.00. A coarser grid happened to help this one image. To judge the model you need many representative images, including small type, faded labels and reflections.</p></details>
+<h3>Can you guarantee the winner stays ahead?</h3>
+<p>With rounding to the nearest tenth, a single weight moves by at most 0.05. With two unit-strength clues, each score can move by at most 0.10. In the worst case the leader loses 0.10 while the runner-up gains 0.10. Consider original leads of 0.06, 0.20 and 0.24. Which strictly guarantees the same winner?</p>
+<details><summary>Reveal the bound</summary><p>Only 0.24 exceeds the maximum swing of 0.20. A lead of 0.20 could allow a tie under the bound. A smaller lead signals possibility, not certainty, of a change. This argument assumes no clipping, fixed inputs and only this layer rounding. Earlier layers changing would also move the inputs.</p></details>
+<p>A real four-bit code offers 16 possible values. Engineers choose a scale to cover a useful range. Widen the range and the gaps grow. Narrow it and large weights may be clipped to an endpoint. Separate scales for groups of weights can improve the fit but take extra space. That is one reason to check the 8 MB left in your budget.</p>
+<small id="test">12–21 MIN &nbsp; / &nbsp; DECISION LAB</small>
+<h2>What does a wrong answer cost?</h2>
+<p>Run the same 1,000 labelled images through three prototypes. Each can speak a correct code, speak a wrong one or abstain by asking the worker to check manually. Assume a manual check resolves the case correctly. Before calculating, rank the builds for a busy stockroom.</p>
+<section><strong>A · Fast local reader</strong><p>960 correct · 40 wrong · 0 checks</p>
+<strong>B · Local reader with a review rule</strong><p>900 correct · 10 wrong · 90 checks</p>
+<strong>C · Larger reader on a paired phone</strong><p>970 correct · 5 wrong · 25 checks</p>
+<small>For this example, C adds 0.6 seconds of waiting on every scan. All other routine work takes the same time. Each row totals 1,000.</small></section>
+<h3>First two minutes · Check the denominator</h3>
+<p>What fraction of B’s spoken answers are correct? What fraction of all cases does it solve correctly without help? Write both percentages before opening the answer.</p>
+<details><summary>Why two honest numbers tell different stories</summary><p>B speaks 910 times. Its accuracy when speaking is 900 ÷ 910 = 98.9%. Its coverage is 910 ÷ 1,000 = 91%. It solves 900 ÷ 1,000 = 90% of all scans correctly without help. A solves 96% unaided yet sends four times as many incorrect instructions. A claim of “98.9% accurate” hides the manual checks unless it names the denominator.</p></details>
+<h3>Next four minutes · Price the mistakes</h3>
+<p>Suppose a wrong pick costs 60 seconds to undo and a manual check takes 4 seconds. Multiply each outcome count by its cost. For C, add 1,000 × 0.6 = 600 seconds for communication and processing. Try it on paper, then use the calculator to find where B and C trade places.</p>
+<section class="lab"><small>EXTRA WORK PER 1,000 SCANS</small>
+<label>Seconds to correct a wrong pick<input type="range" min="0" max="160" step="1" value="60" id="wrong"></label>
+<label>Seconds for a manual check<input type="range" min="1" max="12" value="4" id="manual"></label>
+<div id="times" aria-live="polite"></div><output id="best" for="wrong manual"></output>
+<button type="button" id="reset" style="background:white;color:#142551">Restore 60 s and 4 s</button></section>
+<script>
+(()=>{const el=id=>document.getElementById(id),w=el('wrong'),m=el('manual');
+function run(){const x=+w.value,y=+m.value,cost=[40*x,10*x+90*y,5*x+25*y+600],names=['A','B','C'];
+el('times').innerText='Correction '+x+' s · Check '+y+' s\n'+cost.map((v,i)=>names[i]+'   '+v+' s  ('+(v/60).toFixed(1)+' min)').join('\n');
+el('best').textContent='Least time · '+names.filter((_,i)=>cost[i]===Math.min(...cost)).join(' and ')}
+w.oninput=m.oninput=run;el('reset').onclick=()=>{w.value=60;m.value=4;run()};run()})();
+</script>
+<details><summary>Find the exact tipping point</summary><p>A costs 2,400 seconds, B costs 960 and C costs 1,000. B saves just 40 seconds over C across 1,000 scans. At four seconds per manual check, C saves 65 checks worth 260 seconds compared with B. Its extra 600 seconds leaves 340 to recover. It prevents five more wrong picks, so each must cost 340 ÷ 5 = <strong>68 seconds</strong> for a tie.</p><p>Move the slider to 69 seconds. C now wins by five seconds. At a correction cost below 12 seconds, A beats B because avoiding 90 checks saves more time than fixing 30 extra errors costs. The right build depends on the process around it.</p></details>
+<h3>Last three minutes · Challenge your own result</h3>
+<p>The product manager suggests asking for review whenever the top two scores are close. Return to the rounding lab. Would a rule that flags gaps below 0.08 catch the wrong answer at step 0.10?</p>
+<details><summary>Why the tempting rule can miss</summary><p>The wrong answer leads by 0.10, so it passes. The original correct answer led by 0.06 and would have triggered a check. Use labelled examples from the deployed model to measure error rates at different gaps. Choose a threshold on one set of examples and test it on a fresh set. Try a separate check such as a barcode for visually similar codes.</p></details>
+<p>Before selecting B, list two assumptions you’d test on a real shift. For example, does a worker notice every wrong pick? Can they scan the next item while the phone responds? If half of C’s wait overlaps with other work, it costs only 700 seconds at the original settings. That one observation reverses the recommendation.</p>
+<small id="watch">21–26 MIN &nbsp; / &nbsp; SUNDAY TREND REVIEW</small>
+<h2>Where is the computer in AI glasses?</h2>
+<p>This week’s review compares three documented designs. The most recent announcement below is from 10 December. I couldn’t verify a material launch in this category for 21–27 December. The dates matter because a demonstration, a launch and a field test answer different questions.</p>
+<section><strong>In the frames · Demonstration</strong><p>On <a href="https://www.qualcomm.com/news/onq/2025/06/a-worlds-first-on-glass-gen-ai-demo-qualcomms-vision-for-smart-glasses">10 June 2025, Qualcomm’s demo video</a> showed a Llama 1B assistant running on glasses without a phone or cloud connection. That establishes feasibility for the demonstrated task. A full shift of repeated image recognition is a different workload. Ask for temperature, battery use and error rates after sustained operation.</p></section>
+<section><strong>In a pocket · Wired hardware</strong><p>On <a href="https://blog.google/products-and-platforms/platforms/android/xreal-aura/">28 October 2026, Google announced XREAL AURA</a>. A cabled unit carries the main processor and battery. In a <a href="https://www.wired.com/review/xreal-aura/">17 November review, WIRED</a> confirmed the arrangement and described warmth in the frames and frustration with controls. That is one reviewer’s experience. It suggests testing comfort and input errors alongside processing speed.</p></section>
+<section><strong>Across devices · Phone assistance</strong><p>On <a href="https://news.samsung.com/us/samsung-announces-u-s-release-intelligent-eyewear-bringing-smart-way-world/">10 December 2026, Samsung described its eyewear</a> sharing processing with a connected Galaxy phone. Footnote 2 also specifies internet access and sign-in for Gemini. A nearby processor can take on work while a particular service still depends on the network.</p></section>
+<p><strong>Two-minute evidence check</strong> · A salesperson says “The chip runs AI, so your stockroom needs no Wi-Fi.” Which of the three sources proves your specific bin reader will work?</p>
+<details><summary>What to ask for instead</summary><p>None tests this reader. Disable both cellular data and Wi-Fi after installation, leave the required accessory connected, restart the application and scan previously unseen labels. Then disconnect the accessory and repeat. Record which features fail at each stage. A successful warm demo might only show a cached answer.</p></details>
+<small id="decide">26–30 MIN &nbsp; / &nbsp; PRODUCT BRIEF</small>
+<h2>What would you ship first?</h2>
+<p>Spend two minutes writing a three-sentence recommendation. Choose a build, name the condition that would change your choice and specify the smallest trial that could prove you wrong. Include a baseline using the existing handheld scanner.</p>
+<details><summary>Compare with a sample recommendation</summary><p>“I’d pilot B for staff who need both hands free, provided the full runtime fits in memory. I’d switch to C if measured correction time exceeds 68 seconds with four-second checks and the assumed phone delay. I’d compare both against handheld scanning on matched routes, logging wrong picks, checks, elapsed time, battery remaining and discomfort after a shift.”</p></details>
+<p><strong>Commercial opportunity</strong> · A small team could first build the evaluation service. Collect difficult label pairs, produce matched offline trials and calculate the time cost for each warehouse. The first customer question is whether mistakes actually cost enough to justify switching from existing scanners.</p>
+<p><strong>Forecast · Moderate confidence</strong> · Over the next year, I expect a companion phone to remain attractive for teams that already issue managed handsets. The phone supplies compute without another dedicated battery pack. I’d lower that confidence if shift trials show pairing failures erase the time savings or frame-only products match accuracy and endurance at a similar cost.</p>
+<h3>Final minute · Explain it from memory</h3>
+<p>Why can a smaller model give a more decisive wrong answer? Why could the most accurate build take longer? What would an offline claim need to specify?</p>
+<details><summary>Glossary and self-check</summary><p><strong>Inference</strong> uses learned weights on a new input. <strong>Quantisation</strong> maps values to a smaller set, potentially shifting two scores in opposite directions. <strong>Margin</strong> is the lead over the next candidate. A large lead can still be wrong.</p><p><strong>Abstention</strong> means declining to guess. <strong>Coverage</strong> is the share of cases answered. Count waiting and manual work alongside errors. An offline promise should name the function, required accessory, downloaded assets and what happens when a dependency disappears.</p></details>
+<h2>Further reading</h2><ul><li><a href="2026-12-26.html#fit">Day 1 · Weight storage and working memory</a></li><li><a href="https://arxiv.org/abs/1712.05877">Jacob and colleagues, December 2017 · Integer-only inference</a> — see section 2 for how integer codes represent real values.</li></ul>
+<footer><nav id="actions" data-day="2026-12-27"></nav><p>Completion starts your review schedule in this browser.</p><a href="./">Return to the archive →</a></footer></article></main><script src="study.js"></script></body></html>
