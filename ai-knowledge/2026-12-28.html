@@ -1,0 +1,127 @@
+---
+layout: null
+ai_note: true
+title: "Why does a longer chat need more memory?"
+topic: "Language models"
+level: "Foundations · 30 min"
+terms: "A token is a unit of model input or output. A context window limits the sequence a model can use. A KV cache stores intermediate keys and values for earlier tokens. Throughput measures work completed per unit of time."
+trend: "Two December 2026 preprints explore sharing cached information across layers. A smaller cache could serve more simultaneous users on one GPU."
+profile: "Qwen3-4B and NVIDIA L4"
+tool: "Interactive KV cache calculator for Qwen3-4B"
+---
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ page.title }}</title><link rel="stylesheet" href="study.css"><body><main>
+<nav><a href="./">← AI Knowledge</a><button id="theme">Change theme</button></nav>
+
+<article><header><small>DAY 03 &nbsp; / &nbsp; 28 DEC 2026 &nbsp; / &nbsp; 30 MINUTE STUDY</small><h1>{{ page.title }}</h1>
+<p>A meeting assistant handles a ten-minute interview easily. Give it four long interviews at once and it runs out of memory. The model file hasn’t changed. What filled the chip?</p></header>
+<section><strong>The short answer</strong><p>The model shares its learned weights across conversations. Each conversation also needs working space. One large part of that space is a cache of calculations for earlier pieces of text. Today you’ll calculate its size from a real model’s specifications and decide whether a new compression technique deserves a trial.</p>
+<ol><li><a href="#units">0–5 min · Count the input and reserve room for an answer</a></li>
+<li><a href="#cache">5–12 min · Trace how the model reuses work</a></li>
+<li><a href="#lab">12–21 min · Budget memory for four interviews</a></li>
+<li><a href="#research">21–26 min · Check two December research claims</a></li>
+<li><a href="#pilot">26–30 min · Design a product trial</a></li></ol>
+<small>The 30 minutes include pencil-and-paper predictions, a slider experiment and a short decision memo. No software installation required.</small></section>
+<small id="units">00–05 MIN &nbsp; / &nbsp; TWO-DAY RECALL</small>
+<h2>What changed after the first question?</h2>
+<p>Recall <a href="2026-12-26.html#fit">Day 1’s offline recorder</a>. A seven-billion-weight model stored at four bits per weight needs about 3.5 GB of raw weights. Before reading on, predict which of these actions doubles that figure.</p>
+<ol><li>Double the length of a transcript.</li><li>Switch the same weights from four to eight bits.</li><li>Ask a second question about the transcript.</li></ol>
+<details><summary>Check the distinction</summary><p>Only the second doubles raw weight storage, to 7 GB. The transcript and questions change the data the model processes. They can increase working memory while the learned parameters stay fixed. Inference can therefore run out of memory after the model has already loaded.</p></details>
+<h3>How much text fits?</h3>
+<p>A tokenizer converts text into a sequence of IDs. Each ID represents a <strong>token</strong>, which could be a word, part of a word, punctuation or a piece of a number. A space can be part of a token. A product code such as B71 may occupy several tokens. The exact split depends on the tokenizer.</p>
+<p>Think of a theatre with seats for both the audience and the performers. In a model with a combined input and output limit, filling every seat with input leaves no space for a reply. The <strong>context window</strong> is that total capacity. An application may set a tighter limit.</p>
+<section class="lab"><small>PLANNING EXERCISE &nbsp; / &nbsp; ILLUSTRATIVE COUNTS</small>
+<p>Context window &nbsp; <strong>8,192 tokens</strong></p>
+<p>Instructions and formatting &nbsp; 320<br>Transcript &nbsp; 6,900<br>Question &nbsp; 72<br>Requested answer budget &nbsp; 1,024</p>
+<strong>Will the full request fit?</strong></section>
+<details><summary>Calculate before opening</summary><p>The input uses 7,292 tokens. There are 900 left for the reply. The requested budget exceeds capacity by 124 tokens. A 768-token answer would leave 132 spare. If the answer must be longer, remove irrelevant material or choose a longer window. Protect the final correction to the shipping date from Day 1.</p></details>
+<p><strong>One-minute reflection</strong> · A teammate proposes a limit of 5,000 words in every language. Explain why you’d use the deployed tokenizer to measure several real transcripts, with timestamps and speaker names included, before promising a recording length.</p>
+<small id="cache">05–12 MIN &nbsp; / &nbsp; HOW GENERATION WORKS</small>
+<h2>Keep the notes between questions</h2>
+<p>Imagine a researcher reading an interview. For each passage they write an index entry and a note. A new question can be matched against the index, then the relevant notes can be combined. Rewriting every note from scratch for each new word would waste time.</p>
+<p>A transformer’s attention mechanism does something roughly similar with lists of numbers called vectors. The three names are easy to mix up. Try reading them as verbs.</p>
+<section><p><strong>Query · Ask</strong><br>What features would help the current position? For “Who owns the report?” the useful clues may concern a person and a commitment.</p>
+<p><strong>Key · Match</strong><br>How well does an earlier position match this query? The model compares vectors to produce scores.</p>
+<p><strong>Value · Contribute</strong><br>What information should that position pass forward? The model mixes value vectors according to the scores after converting them into weights that sum to one.</p></section>
+<p>These vectors are learned representations. There is no literal “owner” field. A model contains many layers, each with several attention heads that can use different patterns. An answer emerges after many such operations.</p>
+<h3>Mix two notes by hand</h3>
+<p>Imagine one attention head with two earlier positions. Simplify each value to one number. The first contributes 8 and the second contributes 2. The query gives them weights of 75% and 25%. Predict the mixed value. Then swap the weights.</p>
+<details><summary>See the arithmetic</summary><p>0.75 × 8 + 0.25 × 2 = <strong>6.5</strong>. Swap the weights and you get 0.25 × 8 + 0.75 × 2 = <strong>3.5</strong>. The same stored values supported two different results. The new query changed their influence. These numbers represent one intermediate calculation, not the probability that a statement is true.</p></details>
+<h3>Why save keys and values?</h3>
+<p>In a causal language model, an earlier position cannot look ahead. Appending a word leaves that position’s earlier view unchanged. As long as the prefix and its positions stay the same, the model can reuse the keys and values it already calculated. The new position supplies its own query. This is the <strong>key-value cache</strong>, usually shortened to KV cache.</p>
+<section class="lab"><small>TRACE &nbsp; / &nbsp; FOUR INPUT TOKENS</small>
+<p><strong>Read the prompt · Prefill</strong><br>Process positions 1–4 together. Save their keys and values. Predict token 5.</p>
+<p><strong>Continue · Decode</strong><br>Process position 5 using the saved history. Append its keys and values. Predict token 6.</p>
+<strong>Repeat</strong><br>Process position 6 and consult the growing cache to predict token 7.</section>
+<p>Count how many token positions pass through the model to make those three predictions. Compare a basic implementation that processes the whole prefix on each pass with the cached version.</p>
+<details><summary>Why the count falls from 15 to 6</summary><p>Without reuse, the three passes cover 4 + 5 + 6 = 15 positions. With caching they cover 4 + 1 + 1 = 6 newly processed positions. This does not predict a 2.5-fold speedup. Each new query still has to read earlier keys and values in full attention, and reading that data takes time. The initial prompt also benefits from parallel processing.</p></details>
+<p><strong>Test your intuition</strong> · If you correct the very first speaker’s name, can the service safely reuse the entire old cache? Later positions could have attended to that name. A service generally has to recompute from the first changed token onward. Reusing a common, unchanged prefix is easier. A saved chat history can persist even after a temporary GPU cache has been discarded.</p>
+<small id="lab">12–21 MIN &nbsp; / &nbsp; HARDWARE LAB</small>
+<h2>Reconstruct a real model’s memory bill</h2>
+<p>Open the <a href="https://huggingface.co/Qwen/Qwen3-4B/blob/main/config.json">Qwen3-4B configuration</a>. Locate three fields. The model has 36 layers, 8 key-value heads per layer and 128 numbers per head. Use the number of KV heads because several query heads can share the same keys and values.</p>
+<p>Assume a conventional dense cache in bfloat16, a format that uses two bytes per number. Build the total from one position outward. Give yourself two minutes to calculate the last line.</p>
+<section><strong>One token, one layer</strong><p>8 heads × 128 numbers × 2 sets (key and value) = 2,048 numbers.</p>
+<strong>All 36 layers</strong><p>2,048 × 36 × 2 bytes = 147,456 bytes per token, or <strong>144 KiB</strong>.</p>
+<strong>One 32,768-token sequence</strong><p>147,456 × 32,768 bytes = ?</p>
+<small>1 KiB = 1,024 bytes. 1 GiB = 1,073,741,824 bytes. A decimal kilobyte uses 1,000 bytes, so 147.456 kB and 144 KiB describe the same quantity.</small></section>
+<details><summary>Check the result</summary><p>4,831,838,208 bytes, exactly <strong>4.5 GiB</strong>. This includes the raw cached keys and values alone. The token count here represents the current occupied sequence, including any generated tokens already processed. At the maximum length there may be no space left to reply.</p></details>
+<h3>Try three workloads</h3>
+<p>Imagine a server with 12 GiB free for KV data after accounting for model weights, work buffers and a reserve. Assume equal-length, independent sessions with no shared prefix. For each row below, predict the result before moving the controls.</p>
+<ol><li>Keep 32,768 tokens and add a third session.</li><li>Cut the length to 16,384 and run four sessions.</li><li>Return to four long sessions and compare the experimental representation.</li></ol>
+<section class="lab"><small>RAW CACHE ONLY &nbsp; / &nbsp; 12 GiB AVAILABLE</small>
+<label>Tokens per session<input type="range" min="1" max="8" value="8" id="blocks" aria-valuetext="32,768 tokens"></label>
+<label>Simultaneous sessions<input type="range" min="1" max="8" value="2" id="sessions"></label>
+<div aria-live="polite"><strong id="workload">32,768 tokens × 2 sessions</strong>
+<p>Standard cache · 144 KiB per token</p><meter id="basebar" aria-label="Standard cache budget used" max="12" value="9"></meter>
+<div id="base">9 GiB · 3 GiB spare</div>
+<p>Experimental estimate · 2 KiB per token</p><meter id="smallbar" aria-label="Experimental cache budget used" max="12" value="0.125"></meter>
+<div id="compact">0.125 GiB · 11.875 GiB spare</div></div>
+<p><small>Bars fill at the budget limit. The estimates exclude allocation overhead and any extra workspace needed by the compression method.</small></p>
+<button type="button" id="reset" style="background:white;color:#142551">Reset example</button></section>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),b=el('blocks'),n=el('sessions'),fmt=v=>Number(v.toFixed(4));
+function run(){
+const len=Number(b.value)*4096,count=Number(n.value),size=len*count/1048576;
+b.setAttribute('aria-valuetext',len.toLocaleString('en-US')+' tokens');
+el('workload').textContent=len.toLocaleString('en-US')+' tokens × '+count+(count===1?' session':' sessions');
+for(const [name,bar,kib] of [['base','basebar',144],['compact','smallbar',2]]){
+const v=size*kib;
+el(bar).value=Math.min(12,v);
+el(name).textContent=fmt(v)+' GiB · '+fmt(Math.abs(12-v))+' GiB '+(v>12?'over budget':'spare');
+}}
+b.oninput=n.oninput=run;el('reset').onclick=()=>{b.value=8;n.value=2;run()};run();
+})();
+</script>
+<details><summary>Compare your three predictions</summary><p>Three long sessions need 13.5 GiB, exceeding the budget by 1.5 GiB. Four half-length sessions need 9 GiB. Four long sessions need 18 GiB in the original format and 0.25 GiB at exactly 2 KiB per token. The last number is an idealised payload calculation. It cannot establish whether the compressed system will meet its response deadline.</p></details>
+<h3>Choose a fix before buying hardware</h3>
+<p>Take two minutes to consider a team with four interviewers who each need the last 8,192 tokens plus an older statement of consent and a later correction. The service can queue requests, shorten inputs or compress the cache. Which would you try first?</p>
+<details><summary>One defensible sequence</summary><p>First measure how often all four interviews overlap. If overlap is rare and users tolerate a short delay, queue the extra sessions. If the task requires immediate responses, try assembling a shorter input with the needed passages and their timestamps. Four 8,192-token sessions use 4.5 GiB altogether before adding those passages. Check that retrieval actually finds the corrections. Compare compression when the team regularly needs the full text at once.</p></details>
+<p><strong>One-minute recall</strong> · Yesterday’s <a href="2026-12-27.html#round">smart glasses exercise</a> rounded the model’s weights. Would turning a model’s weights into four-bit codes automatically reduce the 144 KiB figure? No. Our calculation used the cache’s data type. A system can store four-bit weights and still write two-byte keys and values. Ask which object a compression claim refers to.</p>
+<small id="research">21–26 MIN &nbsp; / &nbsp; RESEARCH WATCH</small>
+<h2>How much of a token can layers share?</h2>
+<p>Imagine 36 editors annotating the same interview. Each keeps a separate notebook. If their notes overlap, could you keep one compact reference and let each editor read just the part they need? Two December preprints investigate versions of that idea.</p>
+<h3>9 December 2026 · Share, then reconstruct</h3>
+<p>In <a href="https://arxiv.org/abs/2612.15818">Healing Unlocks Deep Cross-Layer KV Cache Compression</a>, Ruban, Singh and Orús describe grouping 16 consecutive layers and learning a shared representation for each token. The system reconstructs the information a layer needs as it runs. The researchers report retaining 96.9% of the average original LongBench score across three models at 47-fold compression.</p>
+<h3>24 December 2026 · Read the compact form directly</h3>
+<p>In <a href="https://arxiv.org/abs/2612.40502">The 2KB Token</a>, Lucian Bicsi describes a specialised GPU operation that reads parts of a shared four-bit code directly. The author reports 64–72-fold KV compression on two models and 2–5.25 times the peak throughput on an NVIDIA L4 across the tested settings. The baseline we reconstructed for Qwen3-4B explains the upper end of the storage ratio, 144 ÷ 2 = 72.</p>
+<p>Both teams keep the underlying model weights fixed while training additional transformations to approximate the original model’s behaviour. The second result depends on how the GPU accesses the compressed data. Merely saving a smaller file would leave the runtime with the work of decoding it.</p>
+<section><strong>Read the denominator</strong><p>If a benchmark score starts at 60 and a technique retains 96.9% of it, what is the new score? If a server produces 500 tokens per second across 20 users, does any one user necessarily receive 500?</p>
+<details><summary>Check both headlines</summary><p>The score becomes 58.14. Retention is relative to a baseline. It cannot tell you how many interviews were summarised correctly. With equal sharing, each user receives 25 tokens per second. Aggregate throughput can rise simply because a server handles more people at once. Measure individual waiting time separately.</p></details></section>
+<p><strong>Evidence limits</strong> · These are author-reported preprints with different tests. Their agreement on a research direction does not independently validate either implementation. The published model dimensions support the raw memory calculation. They cannot verify speed or quality. Neither study establishes that these gains transfer to a phone.</p>
+<p>A separate study, <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle, revised 20 November 2023</a>, found that the position of relevant evidence affected performance on the models and tasks tested. It suggests a useful stress test for today’s systems. It does not measure these new compressors.</p>
+<small id="pilot">26–30 MIN &nbsp; / &nbsp; PRODUCT DECISION</small>
+<h2>Would you pay for a longer interview?</h2>
+<p>Imagine a startup selling meeting software to research teams. Its customers care about accurate decisions and waiting time. The founders propose advertising “72× longer interviews”. Take one minute to explain what else could limit length even if their cache shrank exactly as predicted.</p>
+<details><summary>Pressure-test the claim</summary><p>The model still has a supported context window. The application may cap uploads, prompt processing takes time and the model can miss a critical passage. More cache capacity might benefit concurrent users without increasing the maximum length of a single interview at all.</p></details>
+<h3>Two minutes · Design a small trial</h3>
+<p>Use Day 1’s fictional decision to hold a shipment. Make three otherwise comparable transcripts with the decisive correction near the start, middle or end, preserving the event order and timestamps. Keep the same model, prompts and decoding settings. Compare the ordinary cache and the compressed one, first with one user and then with four.</p>
+<ul><li><strong>Quality</strong> · Did the answer preserve the hold and cite the correct timestamp? Record errors separately by position.</li>
+<li><strong>Speed</strong> · Time the first visible token and the finished answer. Track how long the slowest users wait over repeated runs.</li>
+<li><strong>Economics</strong> · Divide total serving cost by the number of summaries that pass the quality check. Count retries and review work consistently.</li></ul>
+<p>Suppose a baseline costs $12 for 100 attempts with 96 acceptable results. A compressed version costs $9 with 90 acceptable results. Spend the last minute deciding whether to launch.</p>
+<details><summary>Compare your decision with the sample memo</summary><p>“The cost per acceptable result falls from $0.125 to $0.10, a 20% saving. But six additional interviews fail per hundred. I’d keep the baseline for customer commitments and inspect the six extra failures before expanding the pilot. If a missed hold can trigger a shipment, I’d require direct evidence for every shipping decision.”</p><p>These are illustrative figures. A small trial reveals failure modes. A broader test on representative interviews is needed before estimating a reliable failure rate.</p></details>
+<p><strong>Outlook · Moderate confidence</strong> · Over the next year, shared-cache methods may become attractive first to services with many simultaneous long conversations. I’d revise that view if independent tests find that the extra computation or review costs absorb the savings. A practical opportunity today is measuring the cost per verified answer across realistic workloads.</p>
+<h3>Keep three terms straight</h3>
+<p><strong>Context</strong> is what the model can consult. <strong>Cache</strong> is reusable computational work. <strong>Throughput</strong> is how much a system completes per unit of time. When a vendor claims an improvement, ask which one changed.</p>
+<p>For a deeper technical walkthrough, see <a href="https://huggingface.co/docs/transformers/main/cache_explanation">Hugging Face’s illustrated explanation of caching</a>. Trace the sequence dimension as a token is appended.</p>
+<footer><nav id="actions" data-day="2026-12-28"></nav><p>Completion starts your review schedule in this browser.</p><a href="./">Return to the archive →</a></footer></article></main><script src="study.js"></script></body></html>
