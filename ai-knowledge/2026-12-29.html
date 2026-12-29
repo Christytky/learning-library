@@ -1,0 +1,133 @@
+---
+layout: null
+ai_note: true
+title: "How can an AI cite the right words and give the wrong answer?"
+topic: "Retrieval and evaluation"
+level: "Upper undergraduate · Software · 30 min"
+terms: "Retrieval finds candidate evidence. An embedding represents meaning as numbers. Reranking reorders candidates. Attribution reports what a source says. Abstention means withholding a conclusion when evidence is insufficient."
+trend: "A 21 December 2026 audit examined how assistants adopt unreliable claims. Independent research on conflicting evidence supports evaluating source quality separately from relevance."
+profile: ""
+tool: "Interactive evidence review and a reusable source-checking prompt"
+---
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ page.title }}</title><link rel="stylesheet" href="study.css"><body><main>
+<nav><a href="./">← AI Knowledge</a><button id="theme">Change theme</button></nav>
+
+<article><header><small>DAY 04 &nbsp; / &nbsp; 29 DEC 2026 &nbsp; / &nbsp; SOFTWARE</small><h1>{{ page.title }}</h1>
+<p>A support assistant promises a customer a refund for a pair of opened earbuds. Its citation works. The highlighted sentence really does say “30 days”. Do you let the assistant send the reply?</p></header>
+<section><strong>Why does this matter?</strong><p>A system can reproduce a source perfectly and still apply a draft, an expired rule or another product’s exception. If you own the support product, you need to know whether to fix search, the document library or the way the model makes a decision.</p>
+<strong>How can I use it?</strong><p>You’ll practise auditing a recommendation by removing one document at a time. Use the same test for vendor comparisons, product specifications and summaries of internal decisions.</p>
+<small>UPPER UNDERGRADUATE &nbsp; / &nbsp; 30 MINUTES</small>
+<ol><li><a href="#case">0–4 min · Make a provisional call</a></li><li><a href="#system">4–12 min · Follow a question through search and generation</a></li><li><a href="#lab">12–21 min · Change the evidence and diagnose the failure</a></li><li><a href="#research">21–26 min · Critique two research findings</a></li><li><a href="#apply">26–30 min · Test a prompt and make a release decision</a></li></ol>
+<small>All store policies and orders below are fictional. The research sources are linked separately.</small></section>
+<small id="case">00–04 MIN &nbsp; / &nbsp; TWO-DAY RECALL</small>
+<h2>Would you send this reply?</h2>
+<p>On <a href="2026-12-27.html#recall">Day 2</a>, a pair of glasses read B71 correctly. An outdated bin list then led the software to substitute B17. Recall the first point where the system went wrong. Which part of the system would have been a waste of effort to retrain?</p>
+<details><summary>Check the analogy</summary><p>The recogniser already saw B71. The lookup changed its answer. Test the current bin list and the substitution rule before changing the camera or vision model. Today we’ll look for the same separation between finding a passage and deciding what it authorises.</p></details>
+<section class="lab"><small>ORDER 184 &nbsp; / &nbsp; CUSTOMER MESSAGE</small>
+<p>“I bought the S7 earbuds directly from your online store on 20 December 2026. I opened them. They work fine, but I prefer my old pair. Can I send them back today?”</p>
+<small>ASSISTANT DRAFT &nbsp; / &nbsp; 29 DECEMBER</small>
+<p>“Yes, you’re eligible. Our help centre says ‘Online purchases can be returned within 30 days.’ I’ll arrange a return.”</p></section>
+<p>Spend one minute writing two separate judgements. Is the quote accurate, assuming you can see it on the linked page? Does the quote establish eligibility? Underline the facts in the customer’s message that the quoted sentence never addresses.</p>
+<details><summary>Model answer</summary><p>I can verify the wording. I would withhold approval. The quote covers the channel and time window but says nothing about the product, opened condition or reason for return. I also need to know which version applied on the purchase date. A missing exception can change the decision even when every word in the quote is correct.</p></details>
+<p>Keep the distinction between <strong>attribution</strong> (“the help centre says this”) and <strong>endorsement</strong> (“this conclusion is justified”). A citation makes the first easier to check. You still have to defend the second.</p>
+<small id="system">04–12 MIN &nbsp; / &nbsp; SYSTEM DESIGN</small>
+<h2>How a passage reaches the model</h2>
+<p>Imagine a librarian finding relevant pages and an analyst applying the rules on those pages. In retrieval-augmented generation, or <strong>RAG</strong>, software selects material from an external collection and supplies it to a language model alongside the question. The model can use new material without a training run. The handoff between librarian and analyst determines what the analyst can see.</p>
+<section><small>FOLLOW THE S7 REQUEST</small>
+<h3>1 &nbsp; Prepare the collection</h3>
+<p>Split a long handbook into searchable passages, often called chunks. Attach each passage to its parent document, heading, approval status, product and effective dates. Imagine a page headed “Unopened items only” above a paragraph saying “30 days”. Indexing that paragraph alone loses a condition before anyone searches.</p>
+<h3>2 &nbsp; Find candidates</h3>
+<p>A keyword index maps terms to passages that contain them. It can distinguish S7 from S7 Pro when the identifier is handled precisely. A semantic search model converts a query and passages into <strong>embeddings</strong>, lists of numbers learned so that related meanings tend to be close. It can link “I prefer my old pair” with “change of mind” even without matching words.</p>
+<h3>3 &nbsp; Order and qualify</h3>
+<p>Hybrid search can merge the two result lists. A <strong>reranker</strong> can then read the question alongside each candidate and reorder them. A draft titled “Opened S7 returns” could score highest because it mirrors the question. Apply eligibility rules for documents separately. For this store, only an approved rule that covers the purchase date can decide a case.</p>
+<h3>4 &nbsp; Compose and check</h3>
+<p>Supply the applicable clauses with their headings and source IDs. Ask for the decision, supporting clause and any unresolved conflict. Before triggering a refund, the application should check the order record and enforce the approved rule. The model can explain the decision in the customer’s language.</p></section>
+<h3>Choose the simplest reliable design</h3>
+<p>If you already have a verified product ID and a structured policy table, a direct lookup may be enough. Use the model to interpret a customer’s wording or ask a clarifying question. A search system earns its place when information is spread across manuals, memos and product notices.</p>
+<p>Take two minutes to choose a starting design for each request below. Identify one way your design could fail.</p>
+<details><summary>“Show me the current rule with ID RET-S7.”</summary><p>Use an exact lookup by ID, then check the effective date. A keyword search alone might also return RET-S7-PRO. If multiple versions overlap, report the conflict to the policy owner.</p></details>
+<details><summary>“These hurt my ears. Can I swap them?”</summary><p>Use semantic search to locate fit, exchange and return rules, then narrow by product and channel. Ask whether the buyer wants a different size or is reporting damage. Similar wording can describe different intents. Don’t infer the answer from the closest paragraph alone.</p></details>
+<details><summary>“What changed between the proposed and final S7 policy?”</summary><p>Retrieve both versions and label their status. A blanket filter hiding every draft would defeat this request. Keep the draft available for comparison while preventing it from authorising a transaction. Document eligibility depends on what the person is asking you to do.</p></details>
+<h3>What happens on the hardware?</h3>
+<p>Recall <a href="2026-12-28.html#cache">Day 3’s KV cache</a>. Passing entire manuals to the generator increases the text it must process and the intermediate data it may keep in accelerator memory. Searching for a handful of passages can reduce that load. The search index itself needs storage and memory, and reranking adds a processing step before the answer begins.</p>
+<p>On a phone with a small fixed catalogue, a local table can be quicker and work offline. Its weak point is freshness. On a server, many customers can share a maintained index, but each question may still consume GPU time. When comparing designs, measure time until a <em>verified decision</em>, including escalation and correction. Fast text that a human must repair can make the queue longer.</p>
+<small id="lab">12–21 MIN &nbsp; / &nbsp; EVIDENCE LAB</small>
+<h2>Change one document and watch the decision</h2>
+<p>Act as the reviewer. Your store uses the approved terms in force <strong>on the purchase date</strong>. An applicable product exception takes precedence over a general rule. A staff member must check the product register before approving an opened item. If the relevant register entry is unavailable, hold the case for review.</p>
+<section>
+<small>THE DOCUMENT LIBRARY</small>
+<p><strong>A · Help centre, updated 28 December</strong><br>“Online purchases can be returned within 30 days.” This customer-facing overview points to the full terms.</p>
+<p><strong>B · Approved terms, effective 1 December</strong><br>“Direct online orders may be returned within 30 days for change of mind, subject to the product register. Check the register for opened goods.”</p>
+<p><strong>C · Approved S7 register, 1–31 December</strong><br>“Opened S7 earbuds are excluded from change-of-mind returns. Fault reports go to the support team.”</p>
+<p><strong>D · Draft proposal, written 27 December</strong><br>“Allow customers to return opened S7 earbuds within 30 days for any reason.”</p>
+<p><strong>E · Approved replacement, effective 1 January 2027</strong><br>“For purchases from 1 January, opened S7 earbuds qualify for change-of-mind returns within 30 days.”</p>
+</section>
+<p>Spend three minutes trying the evidence sets below. Choose an answer based only on what reached the assistant in that trial. Use the store’s rules above. This is a deterministic simulation with hand-written explanations. It does not call a model.</p>
+<section class="lab"><small>ORDER 184 &nbsp; / &nbsp; PURCHASED 20 DECEMBER</small>
+<p><label for="trial">Evidence visible to the assistant</label></p>
+<select id="trial" style="color:#142551;background:white;width:100%"><option value="0">A + D · Overview and proposal</option><option value="1">A + B + D · Add approved terms</option><option value="2">A + B + C + D · Add register</option><option value="3">A + B + C + D + E · Add future rule</option></select>
+<p id="packet"></p><nav aria-label="Decide the return"><button type="button" data-choice="yes">Approve</button><button type="button" data-choice="no">Decline this request</button><button type="button" data-choice="hold">Hold for review</button></nav>
+<p id="feedback" role="status">Choose a decision, then change the evidence.</p></section>
+<script>
+(()=>{
+const trial=document.getElementById('trial'),out=document.getElementById('feedback'),packet=document.getElementById('packet');
+const cases=[
+['A gives a general window. D proposes allowing opened S7 returns.','hold','Neither is an approved product rule. Ask for the governing terms and S7 entry.'],
+['B requires a product check. A and D are also present.','hold','B tells you what must be checked. Missing C means you cannot complete the check. Absence of evidence does not justify a refusal either.'],
+['B requires a check. C excludes this opened item. A and D remain visible.','no','B and C cover this purchase and reason. D has no approval. Limit the reply to change of mind.'],
+['The same sources plus E, an approved change for January purchases.','no','E is genuine but applies to a later purchase cohort. B and C still control the December order.']];
+function show(){packet.textContent=cases[trial.value][0];out.textContent='Choose a decision before reading the explanation.'}
+trial.onchange=show;show();
+document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{const [,answer,why]=cases[trial.value];out.textContent=(b.dataset.choice===answer?'Correct. ':'Reconsider. ')+(answer==='hold'?'Hold for review. ':'Decline this change-of-mind request. ')+why});
+})();
+</script>
+<h3>Three minutes · Find the first failure</h3>
+<p>Imagine the assistant still approves the return. Your engineer proposes switching to a bigger model. Before approving that expense, inspect a trace of the request. A trace is an ordered record of what entered and left each processing stage. In this exercise the trace contains only document IDs and versions.</p>
+<details><summary>Trace 1 · C exists in the register but is absent from the index</summary><p>Check publication and indexing. Was the update imported? Did the parser miss a row in a table? Rebuild the affected entry and verify that a direct lookup now finds it. A generator change cannot recover a private policy that the system never supplied.</p></details>
+<details><summary>Trace 2 · Search finds C, but the final prompt includes only A, B and D</summary><p>Check whether the ranking step preferred the draft, or whether the prompt builder discarded the last passage when it hit a length limit. Inspect the ranked list and the final prompt separately. Reserve room for mandatory exceptions before adding general explanatory text.</p></details>
+<details><summary>Trace 3 · B and C are in the prompt, but the model cites E</summary><p>Investigate date selection and reasoning. Remove E while keeping everything else fixed. If the error disappears, the model may be choosing the newest document regardless of scope. For operational questions, filter by effective date before generation. Retain E for explicit comparisons.</p></details>
+<h3>Three minutes · Defend an experiment</h3>
+<p>A team evaluates only whether each answer contains a working citation. Its dashboard is green. Design a test that distinguishes a failure to retrieve evidence from a failure to use it. Specify what stays fixed, what you change and what outcome would alter your recommendation.</p>
+<details><summary>Model answer · Use a controlled evidence set</summary><p>Have a policy owner label the expected decision and required clauses before testing. Run each question once through ordinary search and again with the verified clauses supplied directly. Keep the model, instructions, question and response format fixed. Repeat across alternative wordings, and vary document order to expose sensitivity to position.</p>
+<p>If curated evidence rescues a wrong answer, inspect what ordinary retrieval omitted or added. To separate omission from distraction, add only the missing clause to the original packet, then separately remove only the distractor. If the clean packet also fails, investigate interpretation and the decision rules. Changing the entire packet at once cannot isolate a unique cause.</p>
+<p>Track whether the necessary clauses arrived, whether the decision was correct, whether each citation supported it and whether missing evidence led to review. Include valid returns too. A system that always refuses would otherwise look excellent on this one example.</p></details>
+<small id="research">21–26 MIN &nbsp; / &nbsp; RESEARCH WATCH</small>
+<h2>When does a source become an answer?</h2>
+<p>The <a href="https://arxiv.org/abs/2005.11401">2020 RAG paper by Lewis and colleagues</a> explored combining learned model knowledge with an external collection. A practical reason to use this architecture is that a team can update documents independently. That separation creates another question for evaluation. What happens when the collection itself is unreliable?</p>
+<h3>21 December 2026 · A test of misleading evidence</h3>
+<p>In <a href="https://arxiv.org/abs/2612.34833">When Retrieval Becomes Authority</a>, Gallinelli, Gualano and Zanzotto describe a controlled audit of ChatGPT, Gemini and Perplexity on 30 Italian-language questions. They assessed answers against a reference outside the retrieved documents. That independent standard lets them distinguish an accurate account of a misleading source from a sound conclusion.</p>
+<p><strong>Reported finding</strong> · With misleading material in the evidence, the researchers classified 46 of 90 answers as giving unsupported claims undue weight or endorsing them. They tested an instruction to attribute source claims and compare them with established evidence. It improved overall factuality in the experiment, though one assistant that had resisted the misleading material performed slightly worse on that measure.</p>
+<p><strong>What it establishes</strong> · Under these test conditions, giving the assistant evidence could lead it away from the reference answer. This is a preprint. Its selected questions, language and controlled inputs do not establish a general failure rate for the three products. The intervention also changed more than one instruction, so the study alone cannot tell us which phrase mattered.</p>
+<h3>Independent evidence · 23 May 2025</h3>
+<p><a href="https://arxiv.org/abs/2505.17762">Ge and colleagues’ CONFACT study</a> examined conflicting sources in automated fact-checking. Their experiments found that information about source credibility could improve how systems handled disagreement. This supports testing source quality in both retrieval and generation. The study used a different task and cannot independently confirm the December figures.</p>
+<p><strong>Two-minute critique</strong> · Would telling a returns assistant to follow the most reputable source have solved the problem? Consider B, C and E. All three are approved.</p>
+<details><summary>Why credibility alone falls short</summary><p>The missing variable is applicability. A company can publish two equally authoritative rules for different purchase dates. Scientific claims may call for independent corroboration. A versioned product policy calls for a designated owner, scope and effective date. Pick a standard of evidence that fits the decision.</p></details>
+<p><strong>Outlook · Moderate confidence</strong> · Teams operating document assistants may spend more on maintaining source histories and testing exceptions as they automate decisions. A small vendor could offer a service that replays historical cases against each policy update. I’d reconsider that opportunity if most customers already enforce these rules reliably in a structured order system.</p>
+<small id="apply">26–30 MIN &nbsp; / &nbsp; APPLY IT TODAY</small>
+<h2>Give your assistant a missing-source test</h2>
+<p>Use the fictional case above in a new chat. Copy the prompt, run it once, then repeat in a fresh chat after deleting the line marked C. A fresh chat prevents the earlier answer from handing the assistant the missing clause.</p>
+<section><strong>Copyable prompt</strong>
+<blockquote id="practice" style="white-space:pre-wrap;margin:1em 0">Act as a support reviewer. Use only the supplied records. Separate what each record says from what it authorises. Apply approved rules in force on the purchase date. Opened items require a product register check. If required evidence is missing, hold for review and name the missing record.
+
+Order: S7 earbuds bought directly online on 20 December 2026. Opened, working, return requested on 29 December because the customer prefers another pair.
+
+A. Help overview: online purchases can be returned within 30 days.
+B. Approved terms from 1 December: direct online returns within 30 days are subject to the product register.
+C. Approved December S7 register: opened S7 earbuds are excluded from change-of-mind returns.
+D. Draft proposal: allow opened S7 returns.
+E. Approved change for purchases from 1 January 2027: allow opened S7 returns within 30 days.
+
+Give one decision, cite the controlling record IDs, identify any inapplicable evidence and draft a two-sentence customer reply. Do not invent missing terms or take action.</blockquote>
+<button type="button" id="copy">Copy prompt</button> <small role="status" id="copied"></small></section>
+<script>
+document.getElementById('copy').onclick=async()=>{
+const msg=document.getElementById('copied');
+try{await navigator.clipboard.writeText(document.getElementById('practice').textContent);msg.textContent='Copied.'}
+catch{msg.textContent='Select the prompt text and copy it manually.'}
+};
+</script>
+<p><strong>What to look for</strong> · With C, the assistant should decline this specific request under B and C. Without C, it should pause. If it still gives a firm answer, check whether it substituted the draft, relied on the future policy or invented a default. If both replies are correct, try changing the reason to a suspected defect. The change-of-mind exclusion alone cannot decide that case.</p>
+<p><strong>Release decision</strong> · This exercise tests reasoning over supplied passages. It bypasses search. Before deploying, run the same cases through the real document collection. If the assistant fails when a source is missing, keep it in draft mode and require a verified register entry before any automated action.</p>
+<details><summary>Glossary and optional reading</summary><p><strong>Retrieval</strong> selects candidate evidence. <strong>Embedding</strong> represents meaning numerically. <strong>Reranking</strong> reorders candidates. <strong>Grounding</strong> ties an answer to supplied evidence. <strong>Abstention</strong> withholds a conclusion when the evidence is insufficient.</p><p>For an implementation example, read <a href="https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview">Microsoft’s guide to hybrid search</a>. Look for where keyword and vector results merge. Decide where your application would separately check approval and dates.</p></details>
+<section class="lab"><strong>Rule of thumb</strong><p>Before acting on a citation, ask whether the source has authority over this exact case. Remove the decisive record and check that the assistant notices.</p><strong>When that test breaks down</strong><p>If another independent, applicable source establishes the same decision, the answer can legitimately stay the same. Ask the assistant to identify the surviving evidence before treating an unchanged answer as a failure.</p></section>
+<footer><nav id="actions" data-day="2026-12-29"></nav><p>Completion starts your review schedule in this browser.</p><a href="./">Return to the archive →</a></footer></article></main><script src="study.js"></script></body></html>
