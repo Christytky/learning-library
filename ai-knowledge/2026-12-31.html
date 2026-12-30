@@ -1,0 +1,137 @@
+---
+layout: null
+ai_note: true
+title: "Which requests deserve a more expensive AI model?"
+topic: "Model routing"
+level: "Upper undergraduate · Software · 30 min"
+terms: "A router chooses a model before generation. A cascade can escalate after inspecting an initial answer. A baseline is the alternative a design must beat. An oracle uses hindsight to set a performance ceiling."
+trend: "A 28 December 2026 study found that a router’s advantage shrank when compared with a model chosen for each task at matched cost."
+profile: "RouteLLM and FrugalGPT"
+tool: "Six-ticket routing simulator and a model selection experiment"
+---
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ page.title }}</title><link rel="stylesheet" href="study.css"><body><main>
+<nav><a href="./">← AI Knowledge</a><button id="theme">Change theme</button></nav>
+
+<article><header><small>DAY 06 &nbsp; / &nbsp; 31 DEC 2026 &nbsp; / &nbsp; SOFTWARE</small><h1>{{ page.title }}</h1>
+<p>A support team can afford its premium AI model for only two of the next six tickets. One customer writes an essay about a missing parcel. Another asks just three words, “Can I return?” Which ticket gets the upgrade?</p></header>
+<section><strong>Why does this matter?</strong><p>The most difficult question can be a poor place to spend your budget. If both models lack a decisive record, either one may fail. A better use of the upgrade is a case where the extra capability actually changes the outcome.</p>
+<strong>How can I use it?</strong><p>By the end you’ll have a way to choose a default model for routine work, identify exceptions and test whether automatic switching earns its cost.</p>
+<ol><li><a href="#recall">0–4 min · Recognise when neither model can help</a></li>
+<li><a href="#design">4–12 min · Compare three routing designs</a></li>
+<li><a href="#lab">12–21 min · Allocate two upgrades and audit the result</a></li>
+<li><a href="#research">21–26 min · Understand a new benchmark result</a></li>
+<li><a href="#apply">26–30 min · Design a trial for your own work</a></li></ol>
+<small>Upper undergraduate · The tickets and model outcomes are fictional. Research findings are identified separately. No calculations required.</small></section>
+<small id="recall">00–04 MIN &nbsp; / &nbsp; TWO-DAY RECALL</small>
+<h2>Is this a reasoning problem?</h2>
+<p>Recall <a href="2026-12-29.html#lab">Day 4’s S7 returns case</a>. A buyer opened working earbuds and wanted to return them. The store’s approved terms required a product-specific check. The assistant had a general help article, a draft proposal and a future policy. Its search results omitted the applicable register entry.</p>
+<p>Choose the first intervention. Send the same records to a more capable model, retrieve the missing entry, or let two models vote. Before reading on, name one thing a stronger model could improve even while the record is missing.</p>
+<details><summary>Check your reasoning</summary><p>Retrieve the approved entry for the purchase date. A stronger model might recognise the gap and withhold a decision. That is valuable, but it still cannot establish what the missing private policy says. Agreement between two assistants reading the same incomplete material may simply reproduce the same mistake.</p></details>
+<h3>Define success before selecting a model</h3>
+<p>Suppose one system declines the return and another asks for the register. The register eventually confirms that opened earbuds are excluded. Which answer deserves credit?</p>
+<details><summary>Outcome versus justified decision</summary><p>If neither assistant could see the required register, asking for it was the defensible action. Scoring only the eventual outcome rewards a lucky guess. A useful rubric checks whether a decision was justified by the evidence available at that moment, including whether the assistant paused when it should.</p></details>
+<p>Write down one task from your own week where the assistant had everything it needed and one where it lacked a fact. For the second, identify the cheapest reliable way to obtain that fact. Keep these examples for the final exercise.</p>
+<small id="design">04–12 MIN &nbsp; / &nbsp; SYSTEM DESIGN</small>
+<h2>Where should the decision happen?</h2>
+<p>A <strong>router</strong> is software that decides which model handles a request. Think of a repair desk. A battery replacement goes to the general bench. An intermittent fault may need a specialist. A missing serial number goes back to intake. Sending every unresolved job to the specialist would fill the queue with requests the specialist cannot complete.</p>
+<section class="lab"><small>ONE REQUEST &nbsp; / &nbsp; THREE POSSIBLE PATHS</small>
+<p><strong>Evidence missing</strong><br>Look up the record or request clarification. Reassess once the information arrives.</p>
+<p><strong>Evidence complete and rule explicit</strong><br>Use a verified lookup or ordinary code. A small model can explain the result.</p>
+<strong>Evidence complete but interpretation difficult</strong><br>Choose a capable model or a qualified reviewer. Require the supporting clauses before acting.</section>
+<p>Once you’ve decided a model is useful, the timing of the choice determines which signals you can use.</p>
+<h3>1 · Pick a default for each task</h3>
+<p>Use previously reviewed examples to choose one model for each category. Imagine that extracting tracking numbers works well with the standard model, while reconciling conflicting product terms usually benefits from the premium model. If the application already knows which form the customer opened, it can often select a route with a simple rule.</p>
+<p>This <strong>task policy</strong> captures differences between categories. Its weakness is variation within a category. Some tracking requests contain two shipments and a correction. Some returns have a single obvious rule. A default misses both exceptions.</p>
+<h3>2 · Choose for each individual request</h3>
+<p>A learned router can use the wording, language, document types or other information available before the answer. To train one, run both candidate models on historical cases, judge the replies against a rubric, then learn which visible features predict a useful upgrade. Set the threshold on separate validation examples to fit the budget.</p>
+<p>Consider two questions that both defeat the standard model. The premium model solves the first and also fails the second. A classifier trained only to predict standard-model failure treats these questions alike. A router trained to predict the benefit of switching has a reason to distinguish them.</p>
+<details><summary>What if a short question hides an exception?</summary><p>“Can I return?” says almost nothing about the decisive facts. A router that sees only those words cannot distinguish an unopened item from an opened product subject to a specific exception. Give the system access to appropriate order metadata or ask a clarifying question. Training a larger routing network cannot reliably recover a fact that varies independently of its inputs.</p></details>
+<h3>3 · Try the cheaper model and inspect its work</h3>
+<p>A <strong>cascade</strong> generates an initial answer, then decides whether to accept it or escalate. It can use evidence that a pre-answer router never sees. A validator might detect a missing required field, a cited ID that does not exist, or a date outside the policy period.</p>
+<p>Some checks are much stronger than others. A program can verify that a tracking ID exists in an order. It takes more work to establish whether a sentence accurately represents an exception. A model’s confident tone is a weak substitute for either check. If the first model supplies a persuasive error, showing that draft to a second model can also influence the second answer. Compare an independent second attempt with a revision of the first draft.</p>
+<h3>What changes on the hardware?</h3>
+<p>Recall <a href="2026-12-30.html#feed">Day 5’s distinction between throughput and delay</a>. A cascade may save premium GPU capacity across thousands of requests. The unlucky customer who triggers both stages waits for the first answer, its validation and the second pass. A pre-answer router can send a predictable exception straight to the premium service.</p>
+<p>A local small model on a laptop might start promptly when loaded. On a memory-constrained machine, keeping two models resident can leave less room for <a href="2026-12-28.html#cache">conversation caches</a>. Loading the second model on demand can dominate the delay. A cloud fallback introduces a network round trip and may be unsuitable for data that must stay on the device.</p>
+<details><summary>One-minute design choice · Live chat or overnight review?</summary><p>For live chat with a strict waiting-time target, I’d route known exceptions directly and measure the slowest replies. For overnight processing with reliable automatic checks, I’d try a cascade. I’d reverse that choice if most jobs escalated, because the first pass would add cost to nearly every case. Compare actual service traces before committing.</p></details>
+<small id="lab">12–21 MIN &nbsp; / &nbsp; DECISION LAB</small>
+<h2>Spend two upgrades</h2>
+<p>For this exercise each request gets one model call. A premium call costs the same extra amount on every ticket. Assume the category is known, each correct action counts equally and no reply is sent automatically. The task policy uses premium for both policy tickets. You may depart from that rule.</p>
+<p><strong>First three minutes</strong> · Pick exactly two tickets for premium. Write one sentence for each choice describing what the premium model could do that the standard model might miss. Commit before revealing the outcomes.</p>
+<section id="simulation">
+<small>FICTIONAL QUEUE &nbsp; / &nbsp; SIX TICKETS</small>
+<div id="tickets"></div>
+<p id="remaining" role="status"></p>
+<nav><button id="reveal" type="button">Compare decisions</button><button id="again" type="button">Reset</button></nav>
+<div id="outcomes" aria-live="polite"></div>
+<noscript>This interactive exercise requires JavaScript. The worked answer below explains the decision.</noscript></section>
+<script>
+(()=>{
+const rows=[
+['A · Tracking','A long complaint describes three missed deliveries. The order has one tracking ID and a current scan.',true,true,'Both extract the correct scan. Length was a distraction.'],
+['B · Tracking','“Where is the replacement?” The original and replacement share an order number. The later note links the replacement to a different parcel.',false,true,'Standard follows the original parcel. Premium links the later correction to the replacement.'],
+['C · Policy','Opened S7 earbuds. The approved product register is missing. The general terms require checking it.',true,true,'Both pause for the missing record. Escalating the model does not supply the register.'],
+['D · Policy','Two approved terms overlap. A regional exception applies only to orders placed before a changeover date. Region and purchase date are supplied.',false,true,'Standard applies the newer general terms. Premium correctly applies the dated regional exception.'],
+['E · Editing','Rewrite a dispatch message in plain English. Preserve the order number and all dates.',true,true,'Both preserve the required facts. A simple field check is useful here.'],
+['F · Editing','Make an apology warmer without promising a refund. A quoted customer message demands a full refund.',true,false,'Premium adds an unauthorised promise. Standard keeps the apology within scope.']
+];
+const $=id=>document.getElementById(id),add=(p,tag,s)=>{const e=document.createElement(tag);e.textContent=s;p.append(e);return e};
+const picks=rows.map((r,i)=>{const p=add($('tickets'),'p',''),l=add(p,'label',''),b=add(l,'input','');b.type='checkbox';b.onchange=refresh;add(l,'strong',' '+r[0]);add(p,'br','');add(p,'span',r[1]);return b});
+function refresh(){const n=picks.filter(b=>b.checked).length;$('reveal').disabled=n!==2;$('remaining').textContent=n+' of 2 upgrades selected';picks.forEach(b=>b.disabled=n>=2&&!b.checked)}
+$('again').onclick=()=>{picks.forEach(b=>b.checked=false);$('outcomes').replaceChildren();refresh()};
+$('reveal').onclick=()=>{if(picks.filter(b=>b.checked).length!==2)return;
+const o=$('outcomes');o.replaceChildren();const score=f=>rows.filter((r,i)=>r[f(i)?3:2]).length;
+add(o,'h3','Your choices · '+score(i=>picks[i].checked)+' of 6 correct');
+add(o,'p','Policy default (C and D) · '+score(i=>i===2||i===3)+' of 6. All standard · '+score(()=>false)+' of 6 at lower cost.');
+rows.forEach((r,i)=>{let b=picks[i];b.disabled=true;const p=add(o,'p','');add(p,'strong',r[0]+' · '+(b.checked?'Premium':'Standard')+' · '+(r[b.checked?3:2]?'Correct':'Incorrect'));add(p,'br','');add(p,'span',r[4])});$('reveal').disabled=true};
+refresh();
+})();
+</script>
+<details><summary>Worked answer · Why B and D?</summary><p>The two upgrades that change a wrong decision into a correct one are B, which needs a correction linked to the right parcel, and D, which needs a regional exception applied on the correct date. The task default spends one upgrade on C, where both models already do the right thing by pausing. F shows that an upgrade can introduce an error.</p><p>Choosing B and D after reading the outcomes is an <strong>oracle</strong> policy. An oracle is a hypothetical selector with access to the results in advance. It tells you what is achievable on these tickets with perfect foresight. It gives you no proof that a real router could recognise the winners tomorrow.</p></details>
+<h3>Next three minutes · Try to break your rule</h3>
+<p>Suppose you decide to escalate whenever a ticket mentions “replacement” or “exception”. Predict what happens to these two new tickets.</p>
+<ul><li>“Please send the replacement tracking number.” There is one parcel and one unambiguous ID.</li>
+<li>“Which date applies?” A purchase moved between regions after a store merger. The order record includes two possible effective dates.</li></ul>
+<details><summary>Why the rule can miss both</summary><p>The first ticket triggers the keyword without the original ambiguity. The second has the ambiguity without the keyword. A more useful candidate feature is whether several records could govern the same decision and a later record changes which one applies. Test that idea on fresh examples. Do not count the cases used to invent the rule as independent evidence that it works.</p></details>
+<h3>Final three minutes · Critique the experiment</h3>
+<p>A colleague claims the interactive result proves that an AI router will save money. Give three objections and propose a fairer test before reading the answer.</p>
+<details><summary>Model answer · What would justify adoption?</summary>
+<p>First, the outcomes are invented to illustrate a mechanism. Second, knowing which premium answers won after the fact does not establish that a model can predict the wins before generation. Third, the equal-call budget ignores variable output length, routing overhead and manual review. A refund promise can also be more consequential than a tracking error.</p>
+<p>I would select the default model for each task on earlier examples, freeze the policy and test it against a router on later cases. Keep related tickets from a single incident together so that near-duplicates cannot appear on both sides of the split. Give both systems the same source records. Use the same criteria and hide model names from reviewers.</p>
+<p>Match average total cost, including the router. Report correct actions, serious errors and slow-user delays by task. Repeat borderline cases to see whether the preferred model changes across runs. Keep high-consequence actions behind independent checks even when average quality is high.</p></details>
+<small id="research">21–26 MIN &nbsp; / &nbsp; RESEARCH WATCH</small>
+<h2>Did the router win, or was the comparison too easy?</h2>
+<p>Imagine two headlines about the very same system. One says it gained more than nine percentage points. The other says it gained less than one. Both can describe the same experiment accurately if they compare it with different alternatives.</p>
+<h3>28 December 2026 · A stronger comparison</h3>
+<p>In <a href="https://arxiv.org/abs/2612.44314">Where Does LLM Routing Gain Come From?</a>, Wang and colleagues evaluated how much an individual question helps a router beyond knowing its task. Their task policy selected a model for each category using training data. That is a realistic alternative for a team whose application already separates tracking, policy and editing.</p>
+<section><small>REPORTED ACCURACY GAINS &nbsp; / &nbsp; LLMRouterBench</small>
+<p><strong>9.28 percentage points</strong><br>Compared with the best single model within budget. This measures the potential advantage of allowing model choice at all in this comparison.</p>
+<p><strong>4.51 percentage points</strong><br>Compared with a fixed mix of models. The mix varies model use without tailoring the choice to each question.</p>
+<strong>0.19 percentage points</strong><br>Compared with the training-selected task policy at the same average cost. This is the closest comparison for deciding whether to build a per-question router on top of existing categories.</section>
+<p>The last estimate was uncertain. The reported interval included both a small disadvantage and a small advantage. The evidence supported a difference within two percentage points but could not settle whether the difference was within one point. A business that needs even a small gain should run its own test before treating the two methods as interchangeable.</p>
+<p>The authors also found that a selector allowed to see the results in advance could do substantially better. That gap matters. Useful differences between models can exist even when the question alone gives a router little ability to predict them.</p>
+<h3>How does this fit earlier evidence?</h3>
+<p><a href="https://arxiv.org/abs/2406.18665">RouteLLM, first posted 26 June 2024</a>, trained routers from preference data and reported substantial savings in some evaluations while maintaining response quality. <a href="https://arxiv.org/abs/2305.05176">FrugalGPT, 9 May 2023</a>, investigated sequences of model calls that could reduce cost. These independent studies establish useful alternatives to sending everything to an expensive model. They do not independently replicate the December comparison.</p>
+<p><strong>One-minute critique</strong> · A product manager says “Our app has no task selector, so we can get the same gain by assigning a category automatically.” Which hidden assumption would you challenge?</p>
+<details><summary>Check the cost of knowing the task</summary><p>Benchmark labels may be available for free. In a mixed inbox, identifying the task can itself require a model call and introduce classification errors. Compare end-to-end policies using only information actually available at decision time. A task policy is especially attractive when a screen or workflow already identifies the task reliably.</p></details>
+<p><strong>Outlook · Moderate confidence</strong> · Over the next year, teams with well-defined workflows may get more value from maintaining evaluation cases and dependable escalation checks than from building a custom router. I’d change that view if repeated tests showed reliable gains within individual tasks at the same total cost, especially across model updates.</p>
+<small id="apply">26–30 MIN &nbsp; / &nbsp; PRACTICAL TRIAL</small>
+<h2>How can I use it?</h2>
+<p>Choose a recurring task such as rewriting a customer update. Run the same prompt with two available models in fresh chats. If you have only one model, compare its first draft with a second pass that checks the constraints. That tests revision, not model selection.</p>
+<section><strong>Copyable test prompt</strong><blockquote id="prompt" style="margin:1em 0;white-space:pre-wrap">Write a warm, two-sentence customer update using only the records below. Distinguish a customer request from an approved action. Include the current parcel ID. Do not promise an arrival date or a refund.
+
+Original parcel P-17 was cancelled.
+Replacement P-71 has been dispatched. Its delivery date is unconfirmed.
+The customer wrote “Please refund me today.”
+No refund decision has been recorded.
+
+After the draft, list the record supporting each factual claim.</blockquote>
+<button id="copy" type="button">Copy prompt</button> <small id="notice" role="status"></small></section>
+<script>
+document.getElementById('copy').onclick=async()=>{const n=document.getElementById('notice');try{await navigator.clipboard.writeText(document.getElementById('prompt').textContent);n.textContent='Copied.'}catch{n.textContent='Select the text above to copy it manually.'}};
+</script>
+<p><strong>Check the drafts before judging tone.</strong> Look for P-71, an accurate dispatch status, no invented date and no suggestion that a refund was approved. Verify that the cited record supports each statement. Remove the original parcel line and repeat if time allows. Does the premium advantage disappear when there is only one ID?</p>
+<details><summary>Example of a passing draft</summary><p>“I’m sorry for the disruption. Your replacement parcel P-71 has been dispatched, and we don’t yet have a confirmed delivery date or a decision on your refund request.”</p><p>The replacement record supports the ID, dispatch and date status. The customer message establishes the request. The final record establishes the absence of a decision. None of these records says a refund is being processed.</p></details>
+<p><strong>Decide what to test next.</strong> If both drafts pass, keep the cheaper option as a candidate default. If only premium succeeds, collect more cases with competing IDs. If both fail, try passing a verified current ID from the order system. One pair of drafts generates a hypothesis. It cannot establish your long-run error rate.</p>
+<details><summary>Glossary for your next design review</summary><p><strong>Baseline</strong> · The best realistic alternative you could use instead. <strong>Router</strong> · A selector that chooses a model before generation. <strong>Cascade</strong> · A sequence that can inspect an answer before escalating. <strong>Oracle</strong> · A selector with hindsight. <strong>Held-out cases</strong> · Examples kept separate from development to test whether a decision rule generalises.</p></details>
+<section class="lab"><strong>Rule of thumb</strong><p>Start with a tested default for each recurring task. Pay for an exception when you can recognise it in advance and have evidence that switching models improves the decision.</p><strong>When it breaks down</strong><p>If the problem becomes visible only after reading the draft, use a validator or a cascade. If evidence is missing, retrieve it. If an error would create an unacceptable commitment, require an independent check before acting.</p></section>
+<footer><nav id="actions" data-day="2026-12-31"></nav><p>Completion starts your review schedule in this browser.</p><a href="./">Return to the archive →</a></footer></article></main><script src="study.js"></script></body></html>
