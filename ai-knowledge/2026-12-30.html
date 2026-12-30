@@ -1,0 +1,126 @@
+---
+layout: null
+ai_note: true
+title: "Why can a faster AI chip still leave you waiting?"
+topic: "AI hardware"
+level: "Upper undergraduate · Hardware · 30 min"
+terms: "Capacity tells you how much data fits. Bandwidth describes data movement per second. Latency is the delay for one request. Throughput is total work completed per unit time."
+trend: "On 27 December 2026 SK hynix announced eight-layer HBM4E production. A separate WIDE preprint showed how batch size can reverse a simulated accelerator comparison."
+profile: "SK hynix HBM4E"
+tool: "Interactive inference bottleneck lab and a vendor trial checklist"
+---
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ page.title }}</title><link rel="stylesheet" href="study.css"><body><main>
+<nav><a href="./">← AI Knowledge</a><button id="theme">Change theme</button></nav>
+
+<article><header><small>DAY 05 &nbsp; / &nbsp; 30 DEC 2026 &nbsp; / &nbsp; HARDWARE</small>
+<h1>{{ page.title }}</h1>
+<p>A support team tests a new AI server. It handles more conversations per hour, yet staff still watch the cursor blink between words. The vendor offers another upgrade with twice the peak arithmetic performance. Would you pay for it?</p></header>
+<section><strong>Why does this matter?</strong><p>A chip can spend much of its time waiting for data. Paying for more arithmetic units makes little difference if memory cannot feed the ones you already have. A second trap is measuring the whole queue when the person using the product cares about a single reply.</p>
+<strong>How can I use it?</strong><p>Learn to separate the wait before an answer from the pauses during it. Then choose a test that distinguishes a slow memory path from slow search, a busy server or an expensive prompt.</p>
+<ol><li><a href="#trace">0–5 min · Trace one support reply</a></li>
+<li><a href="#feed">5–13 min · Follow the data through an accelerator</a></li>
+<li><a href="#lab">13–21 min · Diagnose three performance failures</a></li>
+<li><a href="#watch">21–26 min · Audit two recent hardware claims</a></li>
+<li><a href="#apply">26–30 min · Design a vendor trial</a></li></ol>
+<small>Upper undergraduate · The cases are illustrative. All measurements in the interactive lab are fictional. No calculations required.</small></section>
+<small id="trace">00–05 MIN &nbsp; / &nbsp; TWO-DAY RECALL</small>
+<h2>Which part of the reply feels slow?</h2>
+<p>Recall <a href="2026-12-28.html#cache">Day 3’s KV cache</a>. A language model stores intermediate information about earlier tokens so it can reuse that work when generating the next one. A token is a piece of text. Before reading on, explain why keeping more earlier tokens available can make each new word expensive even with a cache.</p>
+<details><summary>Check your explanation</summary><p>For a conventional full-attention layer, a new query still consults the earlier keys and values. Saving them avoids recomputing them. Reading them still takes time. The model’s weights also have to be available for the next step. A longer conversation adds more history to read even when the model itself stays the same size.</p></details>
+<p>Return to <a href="2026-12-29.html#case">yesterday’s refund assistant</a>. The agent asks whether an opened product qualifies for a return. Before any words appear, a service may need to find the relevant policy, wait for a free accelerator and process the supplied text. After the first words appear, the service continues generating the answer.</p>
+<section class="lab"><small>ILLUSTRATIVE REQUEST TRACE &nbsp; / &nbsp; SAME CLOCK</small>
+<p><strong>0.0 s · Request arrives</strong><br>The application begins a policy lookup.</p>
+<p><strong>1.8 s · Evidence ready</strong><br>The request joins the model queue.</p>
+<p><strong>2.0 s · Prompt processing starts</strong><br>The accelerator reads the evidence and question.</p>
+<p><strong>2.4 s · First token reaches the user</strong><br>Text begins streaming.</p>
+<strong>6.0 s · Reply complete</strong><br>The agent can review the recommendation.</section>
+<p>Spend a minute choosing between two proposals. One would make the model process the prompt almost instantly. The other would remove a redundant policy lookup that takes a full second. Which improves the initial wait more? What assumption could invalidate your choice?</p>
+<details><summary>Model answer</summary><p>Remove the redundant lookup if the same verified policy still arrives. The prompt stage accounts for only a small slice of the initial wait. The trace assumes sequential work. If search overlaps with another longer task, saving a second of search may leave the finish time unchanged. Trace dependencies alongside durations.</p></details>
+<p>Three clocks matter. <strong>Time to first token</strong> describes the initial wait. <strong>Inter-token latency</strong> describes the gaps during generation. <strong>Throughput</strong> measures the work a system completes across all users per unit of time. Faster total throughput and longer individual waits can coexist.</p>
+<small id="feed">05–13 MIN &nbsp; / &nbsp; INSIDE THE ACCELERATOR</small>
+<h2>How do you keep thousands of workers busy?</h2>
+<p>Imagine a kitchen preparing meals. The pantry holds ingredients. The delivery hatch controls how quickly ingredients arrive at the counter. Cooks work with what is on the counter. Hiring more cooks pays off when chopping is the slow step. If they are waiting for deliveries, inspect the hatch.</p>
+<p>In an AI accelerator, the cooks are arithmetic units that perform many numerical operations in parallel. The ingredients include the model’s learned weights and the changing data for each request. The hardware has several places to keep these numbers. Each trades storage space against speed and cost.</p>
+<section><small>DATA PATH &nbsp; / &nbsp; FOLLOW A BLOCK OF WEIGHTS</small>
+<h3>1 &nbsp; High-bandwidth memory</h3>
+<p>HBM stacks layers of dynamic memory and connects them to an accelerator through many parallel connections in the same package. A wide interface can move a large amount of data at once. <strong>Capacity</strong> determines whether the working set fits. <strong>Bandwidth</strong> determines the sustained rate at which useful data can move. A larger pantry can still have the same delivery hatch.</p>
+<h3>2 &nbsp; On-chip storage</h3>
+<p>Small, fast caches and software-managed buffers hold pieces of the problem close to the arithmetic units. Software can divide a large matrix into blocks called tiles. If a tile is used several times before it leaves the chip, the processor gets more work out of one expensive trip to memory.</p>
+<h3>3 &nbsp; Matrix units</h3>
+<p>These circuits combine rows and columns of numbers. They are efficient when enough independent work is available and the data arrives in a layout they can use. An awkward layout can force extra rearrangement. A compressed representation can require unpacking before computation.</p>
+<h3>4 &nbsp; The next step</h3>
+<p>Partial results move through the remaining layers. New keys and values join the cache. The model selects a token, then uses it to predict the next one. The next pass may need the same weights again. If the model is much larger than on-chip storage, many of those weights must travel back from external memory.</p></section>
+<h3>Why the same chip has two personalities</h3>
+<p><strong>Prefill</strong> is the initial pass over the prompt. The input tokens are already known. Within a layer, the accelerator can apply one block of weights to many input positions. This reuse creates plenty of arithmetic for each block fetched. A sufficiently large prompt can keep the matrix units busy.</p>
+<p><strong>Decode</strong> is the repeated generation of new tokens. In ordinary autoregressive decoding, one conversation cannot supply its next token until the preceding one has been chosen. A single stream can still use many arithmetic units inside a layer, but there are fewer positions over which to reuse each weight block. For a large dense model, fetching weights can dominate.</p>
+<p>Engineers call the amount of work performed per amount of data moved <strong>arithmetic intensity</strong>. Ask a practical question when you hear the term. How many useful jobs can we do with a block while it is nearby?</p>
+<details><summary>Thought experiment · Would a wider memory interface always help?</summary><p>No. Imagine an application asking for one small item at a time, where each next address depends on the previous result. Most transfer lanes sit idle. The delay before each response matters more than the rate attainable with many requests in flight. This is why low latency and high bandwidth are separate properties.</p></details>
+<h3>The software choice that changes the hardware limit</h3>
+<p>Batching lets the server process the next token for several conversations together. Different customers have different histories, but their requests can reuse the same model weights. A well-designed runtime can bring in one weight tile and use it across several requests. The GPU may now complete more work per second.</p>
+<p>The histories are still distinct. Long conversations can increase KV traffic until reading cached history dominates. A runtime may also delay a request to assemble a batch. Continuous batching lets new requests join when others finish, yet a busy system can still make a short reply wait behind a long prompt.</p>
+<p><strong>Pause for a minute.</strong> Explain to a product manager why a laptop running one private conversation and a shared server handling a busy help desk might rank the same two chips differently. Include one reason a software update could change the ranking.</p>
+<details><summary>A defensible explanation</summary><p>The laptop may have little opportunity to reuse weights across users. Its memory bandwidth and supported weight formats can matter more than peak compute. A busy server can reuse tiles across requests, giving extra arithmetic units a chance to help. A runtime update that improves batching or supports compressed weights directly can change which stage dominates. Check actual traffic patterns before choosing.</p></details>
+<small id="lab">13–21 MIN &nbsp; / &nbsp; DIAGNOSTIC LAB</small>
+<h2>Change one condition at a time</h2>
+<p>You have one engineering day before a procurement meeting. Work through three cases. For each, predict which intervention would help, select the next test, then explain what observation would change your mind. These scenarios use fixed observations and feedback, so you can explore them offline once the page has loaded.</p>
+<section class="lab"><label for="casePick">Choose a workload</label>
+<select id="casePick" style="width:100%;background:#fff;color:#142551"><option value="0">A · One local conversation</option><option value="1">B · A long policy manual</option><option value="2">C · A busy support desk</option></select>
+<div id="caseText" style="white-space:pre-line;margin:1.2em 0"></div>
+<strong>Which test would you run first?</strong>
+<div id="tests" style="display:grid;gap:8px;margin-top:12px"></div><p id="result" role="status"></p></section>
+<script>
+(()=>{
+const el=id=>document.getElementById(id);
+const cases=[
+['One local user. The model fits in accelerator memory. Replies start promptly but stream slowly. During decoding, memory traffic is close to the sustained rate measured for this access pattern. Matrix units are often idle.',0,
+'Strong choice. If fewer weight bytes move and the gaps shrink with similar quality, the weight path is a plausible limit. Also compare kernel time because the compressed implementation may do different work.',
+'There is no long manual in this test. Shortening the prompt may reduce KV traffic but does little to isolate the cost of reading weights.',
+'With one request there is no queue to investigate. Adding unrelated users would change the workload.'],
+['One request at a time. Search is already complete. A full manual produces a long pause before the first token. Once generation starts, both short and long prompts stream smoothly. Profiling places the delay in prefill.',1,
+'The weight format affects both conditions. The strongest difference between runs is the amount of text processed before generation.',
+'Strong choice. Keep the governing rule and its exception. If the initial wait falls but the answer becomes less reliable, your faster design has lost necessary evidence.',
+'There are no competing requests. Queue policy has little explanatory power for this trace.'],
+['Many staff sign in together. The server finishes more replies per minute. The slowest users wait much longer for the first word. Per-request processing time after admission looks stable. Large groups of requests start together.',2,
+'A smaller model representation might change capacity. First check where requests spend time before they reach the accelerator.',
+'The workload spike occurs with the same document lengths. Shortening every prompt changes the task before testing the scheduling explanation.',
+'Strong choice. If smaller waiting windows reduce the long delays but lower total throughput, you have identified a real service trade-off. Check whether the queue then grows under sustained traffic.']];
+const tests=['Compare a lower-precision weight format','Compare a short verified extract with the manual','Trace queue time and vary the batching delay'];
+function show(){let c=cases[+el('casePick').value];el('caseText').textContent=c[0];el('result').textContent='Choose a test to see its limitations.';el('tests').replaceChildren();
+tests.forEach((label,i)=>{let b=document.createElement('button');b.type='button';b.style.cssText='background:white;color:#142551;text-align:left';b.textContent=label;b.onclick=()=>{el('result').textContent=c[2+i]};el('tests').append(b)})}
+el('casePick').onchange=show;show();
+})();
+</script>
+<h3>Critique the upgrade pitch</h3>
+<p>Take three minutes to review this fictional result. A vendor compares its new server running a compressed model with many simultaneous conversations against an old server running a higher-precision model for one person. The vendor shows a taller bar for total tokens per second. It promises your support agents will each receive answers faster.</p>
+<p>Write the two most serious problems with the comparison. Then propose a fair test. Decide whether you want to isolate the chip or select the best complete service.</p>
+<details><summary>Model answer · Separate the two questions</summary>
+<p>The comparison changes both the work given to the hardware and the cost of moving the weights. It also measures aggregate production while making a claim about individual waiting time. A taller bar can be entirely consistent with slower replies for each person.</p>
+<p><strong>Chip comparison.</strong> Use the same model version, precision, prompts, decoding settings and concurrency. Match the software stack where compatible. Document unavoidable differences in kernels and drivers. Warm both machines before timed runs and report cold starts separately. Measure first-token delay, gaps during streaming and memory traffic for each phase. A kernel difference can remain even with the same runtime version.</p>
+<p><strong>Product comparison.</strong> Let each vendor optimise its own stack. Replay the same arrival pattern, including a burst. Require the same evidence quality on refund decisions. Compare cost per verified reply, power draw, and the wait that the slowest customers experience. A service can win this trial even if the chip alone would lose the controlled comparison.</p></details>
+<p><strong>One-minute check</strong> · A profiler shows low arithmetic utilisation and low memory traffic. Does that clear the hardware? It leaves several possibilities open. The chip could be waiting on small dependent reads, another device, synchronisation or the host processor. Inspect the timeline for gaps before inferring the cause.</p>
+<small id="watch">21–26 MIN &nbsp; / &nbsp; HARDWARE DEVELOPMENTS</small>
+<h2>Two ways to get weights to the processor</h2>
+<h3>27 December 2026 · Stack more memory beside the chip</h3>
+<p><a href="https://news.skhynix.com/en/mass-production-hbm4e/">SK hynix announced</a> that it had started producing an eight-layer, 32 GB HBM4E stack. The eight layers are memory dies within a stack. The 32 GB describes storage in that stack. Neither figure tells you the response time of a complete accelerator.</p>
+<p><strong>Independent check.</strong> <a href="https://www.reuters.com/world/asia-pacific/sk-hynix-starts-hbm4e-chip-production-samsung-rivalry-intensifies-2026-12-27/">Reuters, reporting on 27 December and updated 28 December</a>, quoted SK hynix on supplying units for customer qualification. An Omdia analyst interpreted the initial production as supporting commercial samples. Customers still have to validate a component for their own systems. The announcement alone cannot tell a startup when it can rent a server equipped with that memory.</p>
+<p><strong>Implication.</strong> If your application is limited by data movement, follow the sustained bandwidth of shipping accelerators under your workload. If your model spills out of device memory, check usable capacity first. A vendor’s speed per connection leaves both questions open.</p>
+<h3>27 December 2026 · Reconstruct weights closer to the arithmetic</h3>
+<p>The <a href="https://arxiv.org/abs/2612.43237">WIDE preprint</a> studies a different route. In the compression scheme it examines, short indices identify entries in tables of reusable numbers called codebooks. Combining the selected entries reconstructs weights. This saves traffic from external memory, but the reconstructed data takes much more room on its way to the matrix unit.</p>
+<p>Think of shipping flat-packed furniture. More boxes fit in the truck. If every desk is assembled at the warehouse entrance, the corridor beyond it may clog. WIDE distributes the reconstruction work across banks of the last-level cache. Its compiler also arranges the work so reconstructed weights reach the right arithmetic units.</p>
+<p><strong>What the researchers observed.</strong> In cycle simulations, WIDE trailed the comparison design, Vortex, at batch sizes 1–7 and led at 8–16 across the prompt lengths tested. A run serving one conversation and a run serving many could lead a reviewer to opposite conclusions. The authors modelled hardware behaviour. These results do not establish the speed of a commercial device or a universal threshold for batching.</p>
+<details><summary>Two-minute investment question · Which result would change your plan?</summary><p>Imagine building a private interview assistant that usually serves one person. Would you postpone launch until an HBM4E server is available or plan around the WIDE result?</p><p><strong>Model answer.</strong> I’d do neither on this evidence. I’d first measure whether my current workload is losing time to weight movement, long prompts or speech processing. The memory announcement lacks a validated service benchmark. The simulation’s single-stream comparison gives no reason to assume a win for this use case. A measured single-stream improvement on available hardware at equal answer quality would change my view.</p></details>
+<p><strong>Outlook · Moderate confidence.</strong> I expect better support for compressed weights to become a stronger selling point for inference services over the next year. The key evidence would be shorter user waits or lower cost at matched quality on production systems. I’d reconsider if decompression overhead or long-context cache traffic repeatedly erases the savings.</p>
+<small id="apply">26–30 MIN &nbsp; / &nbsp; APPLY IT TODAY</small>
+<h2>How can I use it?</h2>
+<p>Choose a tool you already use. In separate fresh conversations, ask the same short question about a short extract and then a longer document that contains the extract. Use public or fictional material. Keep the answer format fixed. Try the prompt below with yesterday’s <a href="2026-12-29.html#lab">fictional S7 policy</a>. Use B and C for the short version and all five sources for the longer version.</p>
+<section><strong>Copyable test prompt</strong>
+<blockquote style="margin:1em 0">Use only the supplied policy records. An online customer bought S7 earbuds on 20 December 2026, opened them and requested a change-of-mind return on 29 December. Apply the approved rule in force on the purchase date. Reply in two sentences. Give the decision first, then cite the controlling record IDs and explain the exception. If a required record is missing, identify it. Records follow below.</blockquote></section>
+<p>Notice the delay before the first word, whether the reply streams evenly and whether both answers cite B and C. Try reversing the order if time permits. The short records may produce no visible timing difference. That is an acceptable result.</p>
+<ul><li><strong>Longer initial wait only</strong> · Request a trace of search, queue and prefill time before buying compute.</li>
+<li><strong>Slow streaming in both trials</strong> · Ask for a single-stream benchmark and a breakdown of decoding time. Network buffering can also produce visible pauses.</li>
+<li><strong>Different decision</strong> · Investigate handling of competing evidence before using the faster configuration. This trial deliberately changes content as well as length. For a cleaner timing test, add neutral text while keeping the governing clauses fixed.</li></ul>
+<p>You can observe a symptom in a chat window. You cannot identify a specific chip limitation from it. For procurement, send this request to a provider.</p>
+<details><summary>Copyable vendor checklist</summary><p>Run our same verified cases with one active user and again under our busiest arrival pattern. Report time to first token, gaps between tokens, slow-user delays and total throughput separately. Disclose the model, precision, cache settings, input lengths, output limits and batching policy. Include power or cost per accepted reply and show where time was spent. Flag any quality differences.</p></details>
+<details><summary>Glossary and further reading</summary><p><strong>HBM</strong> is stacked high-bandwidth memory. <strong>Prefill</strong> processes the prompt. <strong>Decode</strong> extends the answer. <strong>Batching</strong> groups requests to share work. <strong>Arithmetic intensity</strong> describes the amount of computation performed for the data moved.</p><p><a href="https://docs.nvidia.com/cutlass/latest/media/docs/cpp/efficient_blackwell_attention_decode.html">NVIDIA’s CUTLASS decode guide</a> offers a deeper look at one attention implementation. Read it as an engineering example for a specific hardware family. Compare it with <a href="2026-12-27.html#round">Day 2’s discussion of precision and mistakes</a> before accepting a lower-precision benchmark.</p></details>
+<section class="lab"><strong>Rule of thumb</strong><p>Measure the part of the wait you want to shorten, then test one change that targets it. For a single slow stream, check data movement before paying for more arithmetic.</p><strong>When it breaks down</strong><p>When the workload changes, the limiting stage can move. A crowded queue, a longer prompt or a new runtime can reverse the result. Repeat the test under the conditions customers actually experience.</p></section>
+<footer><nav id="actions" data-day="2026-12-30"></nav><p>Completion starts your review schedule in this browser.</p><a href="./">Return to the archive →</a></footer></article></main><script src="study.js"></script></body></html>
