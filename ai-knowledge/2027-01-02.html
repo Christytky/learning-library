@@ -1,0 +1,122 @@
+---
+layout: null
+ai_note: true
+title: "Can Circle to Search find the exact product?"
+topic: "Visual search"
+level: "Upper undergraduate · Software · 30 min"
+terms: "An embedding represents an image as numbers. Retrieval proposes candidates. Reranking reorders them. A hard negative is a convincing but incorrect match. Abstention means withholding a decision when evidence is insufficient."
+trend: "A December 2026 grocery retrieval study tested adapting the shopper-photo model while leaving catalogue vectors in place. A second review stage improved first-choice matching at a latency cost."
+profile: "Google Circle to Search · Multi-object search and the limits of visual similarity"
+tool: "Interactive product matching lab and a visual search audit prompt"
+---
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ page.title }}</title><link rel="stylesheet" href="study.css"><body><main>
+<nav><a href="./">← AI Knowledge</a><button id="theme">Change theme</button></nav>
+
+<article><header><small>DAY 08 &nbsp; / &nbsp; 2 JAN 2027 &nbsp; / &nbsp; SATURDAY PRODUCT STUDY</small><h1>{{ page.title }}</h1>
+<p>You spot a pair of green earbuds in a video. A visually similar pair might be perfect. A week later you lose the charging case. Now the same search result could cost you a return trip. What changed?</p></header>
+<section><strong>Why does this matter?</strong><p>Finding something you like and confirming what you own are different jobs. Search software can do the first beautifully while lacking the evidence for the second. A product team needs to decide when to recommend, when to verify and when to ask for another photo.</p>
+<strong>How can I use it?</strong><p>Use a real visual search feature to study how an image becomes a set of candidates. Then practise rejecting a convincing mismatch and decide where a more expensive AI model would help.</p>
+<ol><li><a href="#intent">0–4 min · Decide what counts as a match</a></li>
+<li><a href="#product">4–12 min · Take apart Circle to Search</a></li>
+<li><a href="#lab">12–21 min · Test three search decisions</a></li>
+<li><a href="#research">21–26 min · Evaluate a recent retail experiment</a></li>
+<li><a href="#use">26–30 min · Audit a result yourself</a></li></ol>
+<small>Upper undergraduate · Software · The simulator uses invented products and fixed rankings. It runs without a camera or a Google account.</small></section>
+<small id="intent">00–04 MIN &nbsp; / &nbsp; TWO RECALL QUESTIONS</small>
+<h2>What would make this answer wrong?</h2>
+<p>Recall <a href="2026-12-27.html#recall">Day 2’s glasses</a>. A camera read B71 correctly, then an old bin list changed it to B17. Imagine that a search result shows the right shape and colour but a different model suffix. Where would you look first?</p>
+<details><summary>Trace the evidence before blaming the camera</summary><p>Inspect the original image. If the suffix is visible, check the crop and the text extracted from it. If the system read the suffix correctly, check whether the right variant was in the catalogue and whether ranking favoured an almost identical sibling. If the photo shows only the front and both variants look identical there, ask for the underside label.</p></details>
+<p>Two days ago, <a href="2026-12-31.html#design">Day 6</a> asked which requests benefit from a more expensive model. Would you pay for a second visual model when two cases share a shell and their only distinguishing mark is underneath?</p>
+<details><summary>Decide whether the missing information is recoverable</summary><p>A second model may find tiny visible lettering the first one missed. It cannot establish which hidden inscription is present from identical front views alone. A second camera angle can change the evidence. Running a second model on the original view changes only the interpretation.</p></details>
+<h3>Three different promises</h3>
+<ul><li><strong>Discovery</strong> · “Find something with this look.” Several different products can satisfy the request.</li>
+<li><strong>Identity</strong> · “Which exact variant is this?” A nearly identical sibling can be a wrong answer.</li>
+<li><strong>Compatibility</strong> · “Will this replacement work?” A different product can be correct if a reliable compatibility record covers the device.</li></ul>
+<p>Take a minute to write what evidence would close each question. For compatibility, distinguish the code printed on the device you own from the code on the replacement you plan to buy. Those codes can legitimately differ.</p>
+<small id="product">04–12 MIN &nbsp; / &nbsp; GOOGLE PRODUCT DEEP DIVE</small>
+<h2>What happens when you circle an outfit?</h2>
+<p>On <a href="https://blog.google/products-and-platforms/products/search/circle-to-search-february-2026/">25 February 2026, Google described a multi-object update</a> to Circle to Search. On the launch devices, including the Galaxy S26 series and Pixel 10, a person could select a whole outfit and explore similar pieces. Google attributed the planning and search steps to Gemini 3. <a href="https://9to5google.com/2026/02/25/circle-to-search-gemini-3/">9to5Google covered the rollout the same day</a>. Neither source supplies an exact-variant accuracy benchmark.</p>
+<p>The interesting product decision is where the user spends effort. Selecting the whole outfit saves repeated searches. Selecting one buckle or logo tells the system exactly which feature matters. A good interface lets the user move from broad exploration to a narrower question without starting over.</p>
+<section class="lab"><small>ONE SCREENSHOT &nbsp; / &nbsp; THREE SEARCHES</small>
+<p><strong>Input</strong><br>A jacket, a shoulder bag and a watch appear together.</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px"><div style="padding:12px;background:#ffffff18;border-radius:12px"><strong>Jacket</strong><br>Cut, fabric, colour</div><div style="padding:12px;background:#ffffff18;border-radius:12px"><strong>Bag</strong><br>Shape, clasp, strap</div><div style="padding:12px;background:#ffffff18;border-radius:12px"><strong>Watch</strong><br>Dial, bezel, logo</div></div>
+<p><strong>Output</strong><br>Separate candidate lists. A convincing jacket result tells you nothing about watch accuracy.</p><small>Conceptual example of query fan-out. The product can pursue multiple searches from one selection.</small></section>
+<h3>Build a plausible search system</h3>
+<p>The following design explains common engineering choices. Google has not established that these are the precise internal stages of its service.</p>
+<p><strong>Locate the object.</strong> A bounding box marks a rectangle around an item. A segmentation mask marks the pixels that belong to it more precisely. A tight selection can exclude the person’s sleeve, yet also cut off an identifying strap. The best boundary depends on what you are trying to learn.</p>
+<p><strong>Represent the image.</strong> An encoder turns a crop into an embedding, a list of numbers that represents visual features. Think of a map where nearby points tend to share features that the model learned to value. Training determines what counts as near. If the goal is to recognise bags despite changes in lighting, it helps to ignore small variations in colour. If two retail variants differ only in shade, that same behaviour can cause a mistake.</p>
+<p><strong>Retrieve candidates.</strong> A retailer can encode catalogue photographs ahead of time. A search index helps the service find nearby vectors without comparing a new image with every product in full detail. Approximate search trades some chance of missing a neighbour for speed. Even a perfect search over those vectors can return the wrong product if the representation ignores the decisive distinction.</p>
+<p><strong>Rerank the shortlist.</strong> A second model can inspect each candidate alongside the shopper’s photo, read package text and compare attributes. It can repair a ranking error if the right item is present. If the shortlist omits the item, a reranker restricted to that list cannot select it.</p>
+<p><strong>Verify the claim.</strong> For a replacement, use the device identifier to look up the manufacturer’s supported accessories. Preserve the original identifier and its source. A seller’s title can supply a useful lead, while the compatibility record determines what the interface can safely claim.</p>
+<h3>Why the camera and server change the software decision</h3>
+<p>A reflective label can saturate part of a sensor. The saved image may contain a bright patch where the final character should be. Enlarging that patch cannot recreate the missing strokes. Change the viewing angle, refocus and keep the label in frame. If you only have a screenshot, seek another product view.</p>
+<p>On the server, searching several objects creates more work. Parallel searches can shorten the wait relative to running them one after another, but they compete for capacity. Comparing high-resolution pairs with a large model consumes accelerator memory and time. A product could show candidate groups as they arrive, then reserve an expensive comparison for the item the user taps.</p>
+<details><summary>Two-minute critique · Would you crop more tightly or use a larger model?</summary><p>Start with the failure. If the wrong object dominates the search, crop it out. If relevant text is legible but the first model misses it, test text recognition or a more capable comparison model. If the correct product never appears despite a clear code, inspect catalogue coverage. Each intervention changes a different stage. Keep the original image so an aggressive crop is reversible.</p></details>
+<small id="lab">12–21 MIN &nbsp; / &nbsp; INTERACTIVE DECISION LAB</small>
+<h2>One photo, three decisions</h2>
+<p>A fictional shop has a green case on screen. The front is identical across two generations. A customer owns E2 earbuds and needs a functioning charging case. The photo shows an item spotted online. In this exercise the catalogue and the compatibility register are complete, current and authoritative. Model ranks are illustrative. No real product compatibility is implied.</p>
+<p><strong>Minutes 12–15.</strong> Begin with the front photo. Choose the first result for discovery. Now switch to identity and decide whether the same evidence is sufficient. Add the label photo only after you have committed to an answer.</p>
+<section id="matchlab">
+<small>FICTIONAL CATALOGUE &nbsp; / &nbsp; VISUAL RANKING</small>
+<p><label for="goal">What does the customer need?</label><br><select id="goal" style="width:100%"><option value="look">A similar green case design</option><option value="exact">The exact case in the photo</option><option value="fit">A compatible replacement for E2</option></select></p>
+<p><label><input type="checkbox" id="labelView"> Add underside photo with a readable code</label><br><label><input type="checkbox" id="register"> Open manufacturer compatibility register</label><br><label><input type="checkbox" id="limited"> Show only the first two results</label></p>
+<div class="lab" style="background:#163052;color:white;padding:16px;border-radius:14px"><strong>Available evidence</strong><div id="facts" style="white-space:pre-line"></div></div>
+<div id="choices" style="display:grid;gap:10px;margin:16px 0"></div>
+<p id="feedback" role="status"></p>
+<button type="button" id="resetLab">Reset case</button></section>
+<script>
+(()=>{
+const by=id=>document.getElementById(id);
+const items=[['A','G1 · Green dome, first generation'],['B','G2 · Green dome, second generation'],['C','R2 · Black service case']];
+function render(){
+const goal=by('goal').value,photo=by('labelView').checked,reg=by('register').checked,limited=by('limited').checked;
+by('facts').innerText='Front photo · Green dome, no visible logo.'+(photo?'\nUnderside · G2.':'')+(reg?'\nRegister · Device E2 accepts R2 only. G1 and G2 are display shells without charging contacts.':'');
+const list=by('choices'),out=by('feedback');list.replaceChildren();out.textContent='Choose a result or request more evidence.';
+let allowed,why;
+if(goal==='look'){allowed=['A','B'];why='Both green shells match the requested appearance. There is no claim about charging.'}
+else if(goal==='exact'){allowed=photo?['B']:['?'];why=photo?'The readable G2 marking distinguishes B.':'Both generations share a front view. Request the underside code. The E2 register cannot identify the pictured object.'}
+else if(!reg){allowed=['?'];why='To promise compatibility, request the E2 register. A code on the photographed object identifies that object only.'}
+else if(limited){allowed=['?'];why='R2 is the supported spare but is outside the shortlist. Search by R2 or expand the results.'}
+else{allowed=['C'];why='R2 is the only supported charging case. The green shells look closer but lack the contacts.'}
+for(const [key,title] of [...items.slice(0,limited?2:3),['?','Withhold selection · Check evidence or expand results']]){
+const b=document.createElement('button');b.type='button';b.style.textAlign='left';b.textContent=key+' · '+title;
+b.onclick=()=>{out.textContent=(allowed.includes(key)?'Supported. ':'Reconsider. ')+why};list.append(b)}
+}
+for(const id of ['goal','labelView','register','limited'])by(id).onchange=render;
+by('resetLab').onclick=()=>{by('goal').value='look';for(const id of ['labelView','register','limited'])by(id).checked=false;render()};render()
+})();
+</script>
+<p><strong>Minutes 15–18.</strong> Switch to compatibility. Start with the register closed and the underside visible. Choose a response. Now open the register and restrict the results to the top two. Can changing their order solve this problem? Expand the shortlist and try again.</p>
+<details><summary>Model answer · The strongest visual match loses</summary><p>For the aesthetic request, either green design is a reasonable starting point. For identity, the underside identifies G2. For charging, the register specifies R2. No rearrangement of A and B can produce C. Searching by the supported spare code bypasses the visual shortlist entirely.</p><p>Notice that the photo and the register can both be correct. They answer different questions. Treating them as competing votes would introduce a disagreement that the evidence itself never contained.</p></details>
+<h3>Minutes 18–21 · Decide what to build</h3>
+<p>Your team can fund one improvement. The store already records which products customers own. Interviews suggest buyers often order a display shell instead of a charging case. Choose between collecting more attractive product photos, adding a second visual model or connecting the compatibility register. Name one observation that would reverse your decision.</p>
+<details><summary>Design review · A defensible recommendation</summary><p>I would first check whether orders contain trustworthy device IDs and whether the register covers the affected products. If both conditions hold, I’d connect the register and mark supported replacements in the results. The application can keep visual search for discovering colours and styles.</p><p>I would reconsider if users routinely select the wrong device during onboarding. In that case the lookup can produce a perfectly valid answer for the wrong owner. Start by verifying the device label and preserving its suffix. If the right variant is usually present but the first image is misleading, better photography becomes more valuable.</p><p>Test with past cases held out from development. Compare visual search alone, identifier lookup alone and a combined flow. Show reviewers the customer’s goal and the manufacturer evidence but hide which system produced the answer. Count unsupported recommendations separately from requests for clarification. Include cases where no compatible item is stocked, so a system cannot pass by always selecting something.</p></details>
+<small id="research">21–26 MIN &nbsp; / &nbsp; RESEARCH WATCH</small>
+<h2>Can a retailer improve search without rebuilding its catalogue?</h2>
+<p>A product photographer uses consistent lighting, a neutral background and a straight-on view. A shopper takes a tilted picture through a freezer door. Those are different image populations. One practical question is whether improving the shopper side requires processing every catalogue image again.</p>
+<p>In <a href="https://arxiv.org/abs/2612.20326">a preprint submitted on 13 December 2026</a>, Snehal Singh Tomar and colleagues held the catalogue representations fixed and adapted the model handling shopper photos. This is independent research on groceries. It offers a way to reason about visual search systems and supplies no evidence about Google’s private implementation.</p>
+<h3>How does query-side training work?</h3>
+<p>Imagine the catalogue is a city map whose landmarks stay fixed. The goal is to locate the shopper’s photo on that map. During training, the model sees a shopper image and the correct catalogue item. It learns to place them closer while separating the image from incorrect products. This is a form of <strong>contrastive learning</strong>.</p>
+<p>A <strong>hard negative</strong> is an incorrect item close enough to be tempting. Pair a cereal box with a bottle of juice and the model can succeed by noticing the shape. Pair it with the same brand’s smaller box and it may need to attend to a tiny weight marking. If the marking is hidden, even the best training example cannot guarantee a reliable decision from the photo.</p>
+<section><small>WHAT THE AUTHORS MEASURED</small>
+<p><strong>Finding the right product first</strong><br>Across 6,172 shopper queries for previously unseen products against 138,188 catalogue entries, the authors reported 85.64% first-place retrieval with images alone. An optional vision-language review raised that figure to 90.5%. A meaningful share still missed the correct item at the top.</p>
+<p><strong>Response time</strong><br>The authors reported roughly 30 milliseconds for the image retrieval path and about 2.68 seconds per query for network-served refinement. Those measurements cover different parts of the system. They do not isolate the extra model’s execution time or predict how fast a phone will feel.</p>
+<strong>Maintenance</strong><br>In a separate comparison on a recovered catalogue, a version that trained the catalogue side reached 85.64%, while a retrained version that froze it reached 85.50%. The authors found no statistically significant difference. That leaves uncertainty about smaller differences and other product categories.</section>
+<p><strong>What changes for an operator?</strong> A compatible query-only update avoids re-encoding every unchanged item. New inventory and redesigned packaging still need fresh catalogue data. A fixed representation also limits what can be recovered. If the catalogue encoder maps two variants to exactly the same vector, a query-only change cannot separate them using vector similarity alone. A text field or direct code lookup can break the tie.</p>
+<details><summary>One-minute critique · Would you run refinement on every query?</summary><p>I’d first measure how often the right item is in the candidate list. A second reviewer cannot rescue items it never receives. Then I’d compare always-on refinement with selective refinement for close visual alternatives whose distinguishing marks are legible. Measure verified matches, time to a usable answer and cost per accepted result. A short wait may be tolerable for an occasional replacement and expensive for a worker picking hundreds of orders.</p></details>
+<p><strong>Outlook · Moderate confidence</strong> · Retailers with frequent model updates and stable product photography may value search tools that reuse existing catalogue vectors. A small supplier could test this by offering a compatibility audit against a retailer’s hardest sibling products. I’d lower confidence if catalogue images and identifiers change so rapidly that avoiding re-encoding saves little work.</p>
+<small id="use">26–30 MIN &nbsp; / &nbsp; APPLY IT TODAY</small>
+<h2>How can I use it?</h2>
+<p>Pick an everyday product with a visible model code. Use a public product image or your own photo with personal details and unique serial numbers cropped out. If Circle to Search is unavailable, use any visual search tool or repeat the exercise with the fictional cases.</p>
+<ol><li><strong>First minute.</strong> Search the full image. Note whether the results describe the right object, its style or a specific variant.</li>
+<li><strong>Second minute.</strong> Select only the item and inspect the results again. Try a separate close-up of the model marking. Keep the original image for comparison.</li>
+<li><strong>Third minute.</strong> Check the top result against a manufacturer listing. Compare the complete code, region, generation and any relevant compatibility table.</li>
+<li><strong>Final minute.</strong> Decide whether to accept the result, request another view or look up a replacement code. Use this prompt to document your reasoning.</li></ol>
+<section><strong>Copyable inspection prompt</strong><blockquote id="prompt" style="margin:1em 0;white-space:pre-wrap">Review this product image and candidate listing. Separate visible features, legible identifiers and claims made only by the seller. State what supports a similar design, what establishes the exact variant and what confirms compatibility with the device I specify. Preserve model suffixes. If a decisive detail is missing, name the single most useful extra photo or manufacturer record. Mark unresolved claims as unknown.</blockquote><button id="copyPrompt" type="button">Copy prompt</button> <small id="message" role="status"></small></section>
+<script>
+document.getElementById('copyPrompt').onclick=async()=>{const m=document.getElementById('message');try{await navigator.clipboard.writeText(document.getElementById('prompt').textContent);m.textContent='Copied.'}catch{m.textContent='Select the text to copy it manually.'}};
+</script>
+<p><strong>What to look for</strong> · If the ranking changes when you crop out the background, inspect what else the original image contained. If a clear identifier changes the winner, check whether text search alone would have been enough. If the model code remains unreadable, avoid turning a visually plausible suggestion into an exact claim.</p>
+<details><summary>Glossary and further reading</summary><p><strong>Embedding</strong> · A numerical representation used to compare images. <strong>Retrieval</strong> · Building a candidate list. <strong>Reranking</strong> · Changing the order of those candidates. <strong>Top-one recall</strong> · Here, the share of test queries whose correct product appears first. <strong>Abstention</strong> · Declining to select an item when evidence is inadequate.</p><p>Compare <a href="https://blog.google/products-and-platforms/products/shopping/visual-search-lens-shopping/">Google’s examples of combining photos and words in Lens</a> with <a href="2026-12-29.html#system">Day 4’s discussion of hybrid search</a>. Ask which part of the request the image conveys and which part needs explicit text.</p></details>
+<section class="lab"><strong>Rule of thumb</strong><p>Use appearance to build a shortlist, identifiers to establish identity and a trusted compatibility record to choose a replacement.</p><strong>When it breaks down</strong><p>A reused code, undocumented revision or incomplete register can leave compatibility unresolved. Check the revision or obtain confirmation from the manufacturer. For a purely aesthetic search, a similar design may already satisfy the request.</p></section>
+<footer><nav id="actions" data-day="2027-01-02"></nav><p>Completion starts your review schedule in this browser.</p><a href="./">Return to the archive →</a></footer></article></main><script src="study.js"></script></body></html>
