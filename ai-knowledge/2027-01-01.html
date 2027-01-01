@@ -1,0 +1,134 @@
+---
+layout: null
+ai_note: true
+title: "What should an AI wearable wake up for?"
+topic: "AI hardware"
+level: "Upper undergraduate · Hardware · 30 min"
+terms: "A gate decides whether to run a downstream stage. A ring buffer holds recent samples temporarily. Pre-roll recovers sound before a trigger. Duty cycle is the share of time a component is active."
+trend: "December 2026 research on Wren tests whether a wearable can filter audio by intelligibility. Desk results and wrist evidence support different conclusions."
+profile: "Wren on ESP32-S3 and Apple’s two-stage voice trigger"
+tool: "Interactive audio timeline and a wearable evaluation checklist"
+---
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ page.title }}</title><link rel="stylesheet" href="study.css"><body><main>
+<nav><a href="./">← AI Knowledge</a><button id="theme">Change theme</button></nav>
+
+<article><header><small>DAY 07 &nbsp; / &nbsp; 1 JAN 2027 &nbsp; / &nbsp; HARDWARE</small>
+<h1>{{ page.title }}</h1>
+<p>A wrist recorder hears “ship the samples today”. The speaker actually said “don’t ship the samples today”. The transcription model accurately recorded every word it received. Somewhere before it ran, the device discarded the first word.</p></header>
+<section><strong>Why does this matter?</strong><p>A wearable can save power by keeping its main processor and radio asleep until a small detector flags useful sound. The detector gets the first chance to decide what evidence survives. A single missed word can reverse a decision.</p>
+<strong>How can I use it?</strong><p>Learn to tell a microphone problem from a wake-up problem, design a fair trial for an AI recorder and decide when a battery-saving feature deserves an override.</p>
+<ol><li><a href="#recall">0–4 min · Locate the missing word</a></li>
+<li><a href="#path">4–12 min · Follow sound through a low-power device</a></li>
+<li><a href="#lab">12–21 min · Experiment with the audio timeline</a></li>
+<li><a href="#evidence">21–26 min · Audit a wearable research claim</a></li>
+<li><a href="#trial">26–30 min · Run a practical acceptance test</a></li></ol>
+<small>Upper undergraduate · The incident and timeline are illustrative. The research section describes measured results. No arithmetic or recording is required.</small></section>
+<small id="recall">00–04 MIN &nbsp; / &nbsp; SPACED REVIEW</small>
+<h2>Where did “don’t” disappear?</h2>
+<p>Six days ago, <a href="2026-12-26.html#trace">Day 1’s meeting recorder</a> turned sound into a transcript and then a summary. Today we add a stage ahead of transcription. A small program chooses which audio reaches the recogniser. Engineers call this a <strong>gate</strong>.</p>
+<p>Imagine you have permission to inspect a controlled recording of your own voice. You have three pieces of evidence. Read them from top to bottom and stop at the first disagreement.</p>
+<section class="lab"><small>FICTIONAL ENGINEERING TRACE</small>
+<p><strong>Microphone test capture</strong><br>“Don’t ship the samples today.”</p>
+<p><strong>Clip passed to speech recognition</strong><br>“Ship the samples today.”</p>
+<strong>Transcript and summary</strong><br>“Ship the samples today.”</section>
+<p>Choose the next experiment. Would you replace the microphone, try a larger transcription model or change when the clip starts? Explain what observation would make you change your mind.</p>
+<details><summary>Model answer · Find the first disagreement</summary><p>Compare clip boundaries with the detector’s trigger time. The microphone captured the word and the recogniser transcribed the supplied clip correctly. Try retaining a short interval before the trigger and replay the same input. If the word is audible in the retained clip but absent from the transcript, move the investigation downstream. If the microphone never captured it, investigate placement, noise and the input electronics.</p></details>
+<p>Two days ago, <a href="2026-12-30.html#trace">Day 5</a> separated the delay before the first token from the gaps during generation. Make the same distinction here. A recogniser can transcribe rapidly once it starts, yet receive a clip that begins too late. Faster inference alone cannot recover discarded samples.</p>
+<small id="path">04–12 MIN &nbsp; / &nbsp; HARDWARE DESIGN</small>
+<h2>Which components have to stay awake?</h2>
+<p>Think of a hotel night desk. One person can listen for a request and call the right department. Keeping every department fully staffed all night is expensive. The night desk also needs a way to pass along what the guest said before the specialist arrived.</p>
+<p>A wearable has a similar division of labour. An <strong>always-on domain</strong> is a small group of circuits that can remain active while larger parts of the chip sleep. In a device with separate power controls, the system can switch off much of the main processor while retaining the audio components it needs.</p>
+<section><small>ONE POSSIBLE ARCHITECTURE &nbsp; / &nbsp; FOLLOW THE SOUND</small>
+<h3>1 · Microphone and audio input</h3>
+<p>The microphone converts changes in air pressure into an electrical signal. The input circuitry produces digital samples. If this entire path is asleep, a later software decision cannot reconstruct what happened during that interval.</p>
+<h3>2 · A small processor close to the microphone</h3>
+<p>A microcontroller or digital signal processor (DSP) works on short frames of sound. A DSP specialises in repeated operations on signals. It can measure how the energy is distributed across frequency bands and feed those measurements into a small classifier. This stage runs frequently, so even modest overhead matters over a day.</p>
+<h3>3 · A short circular memory</h3>
+<p>A <strong>ring buffer</strong> writes fresh samples over the oldest ones when it fills. At any moment it contains a moving slice of the recent past. If a trigger fires, the system can preserve the preceding audio, called <strong>pre-roll</strong>. The memory holding those samples must stay powered. If the system waits too long to protect the relevant region, fresh samples can overwrite it during wake-up.</p>
+<h3>4 · A larger processor or paired phone</h3>
+<p>The detector sends a wake-up signal. A larger processor may verify the trigger, transcribe locally or package a clip for a nearby phone. A radio can remain idle until there is something to send. The right design depends on how often it wakes, how much it sends and what work the receiving device performs.</p></section>
+<h3>Three detectors, three different promises</h3>
+<p>Consider a television playing a perfectly clear conversation beside a quiet colleague asking you a question. Which sound deserves processing?</p>
+<details><summary>Voice activity detection · Is someone speaking?</summary><p>A voice activity detector (VAD) tries to distinguish speech from other sound. Both voices can count as speech. For a meeting recorder, this broad definition may be appropriate. A TV can keep the expensive stages active even when no one is talking to the device.</p></details>
+<details><summary>Wake-word detection · Did someone say the trigger phrase?</summary><p>A phrase detector targets a particular sound sequence. This suits an assistant that should respond only when addressed. It can miss a spontaneous meeting correction that never includes the wake phrase. A recording of the phrase on television can also trigger it.</p></details>
+<details><summary>Intelligibility detection · Is the speech clear enough to transcribe?</summary><p>This filter tries to predict whether a recogniser can extract useful text. It may prefer the clear TV over the quiet colleague. The system still needs a separate way to determine relevance, speaker identity or intent if the product depends on them.</p></details>
+<h3>Why a smaller model can still drain the battery</h3>
+<p><strong>Duty cycle</strong> describes how much of the time a component is active. Imagine a detector that consumes very little power but repeatedly wakes the main processor for background music. Another detector does a little more local work and rejects most of that music. The second design may last longer if it avoids enough downstream work.</p>
+<p>There is a second complication. A radio may have to establish a connection and remain active briefly after sending. Many tiny clips can therefore cost more energy than one combined transfer containing the same audio. Combining clips can delay the transcript. An interactive assistant and an end-of-day journal have different tolerances for that delay.</p>
+<p><strong>One-minute defence</strong> · For a watch that takes voice commands, decide whether to add memory for pre-roll or make the detector more sensitive. Describe what each choice can rescue.</p>
+<details><summary>Distinguish a late trigger from a missing trigger</summary><p>If the detector consistently fires halfway through the phrase, pre-roll can recover the start without waking the processor more often. If the detector never fires, the ring buffer will eventually overwrite the whole phrase. Try a different threshold, sensor position or explicit recording button. A more sensitive threshold can also admit background sounds. Measure both types of failure.</p></details>
+<small id="lab">12–21 MIN &nbsp; / &nbsp; INTERACTIVE LAB</small>
+<h2>Can you keep the correction and lose the noise?</h2>
+<p>The timeline uses fictional one-second blocks. A small detector labels every block strong, weak or quiet. When it fires, the recorder retains that block. Pre-roll adds the previous block. A short <strong>hangover</strong> keeps the following block after a trigger, protecting the end of an utterance. Overlapping retained blocks are stored once.</p>
+<p>This simplified gate treats the decision as available at the end of each block. It assumes the device can preserve the trigger block itself. The labels below are fixed examples, not scores measured from your microphone.</p>
+<section id="experiment">
+<small>SIMULATION &nbsp; / &nbsp; NO MICROPHONE ACCESS</small>
+<p><label for="scene">Sound environment</label><br><select id="scene"><option value="0">Desk · soft first word</option><option value="1">Wrist · quiet correction</option><option value="2">Café · clear background speech</option></select></p>
+<p><label><input type="checkbox" id="pre"> Keep one block before a trigger</label><br>
+<label><input type="checkbox" id="tail"> Keep one block after a trigger</label><br>
+<label><input type="checkbox" id="weak"> Let weak signals trigger too</label></p>
+<div id="track" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"></div>
+<div aria-live="polite"><h3>What reaches the recogniser</h3><p id="heard"></p><p id="diagnosis"></p></div>
+<button id="reset" type="button">Reset timeline</button></section>
+<script>
+(()=>{
+const el=id=>document.getElementById(id);
+const scenes=[
+[['Room tone',0],['Don’t',1],['ship the',2],['samples',2],['today',1],['Keyboard',0]],
+[['Room tone',0],['Cancel',1],['that order',1],['Sleeve rustle',0],['Footsteps',0],['Room tone',0]],
+[['TV: Welcome',2],['TV: back',2],['Pause',0],['Hold',1],['the order',2],['Clatter',0]]
+];
+function draw(){
+const n=+el('scene').value,a=scenes[n],trigger=a.map(x=>x[1]>=(el('weak').checked?1:2));
+const keep=a.map((x,i)=>Boolean(trigger[i]||(el('pre').checked&&trigger[i+1])||(el('tail').checked&&trigger[i-1])));
+const track=el('track');track.replaceChildren();
+a.forEach(([word,level],i)=>{
+const tile=document.createElement('div');tile.style.cssText='padding:10px;border-radius:12px;border:1px solid var(--line);overflow-wrap:anywhere';
+if(keep[i])tile.style.background='rgba(40,180,145,.16)';
+const label=document.createElement('small'),w=document.createElement('strong'),state=document.createElement('div');
+label.textContent=(i+1)+' · '+['Quiet','Weak','Strong'][level];w.textContent=word;state.textContent=trigger[i]?'Trigger':keep[i]?'Kept nearby':'Dropped';
+tile.append(label,document.createElement('br'),w,state);track.append(tile)});
+el('heard').textContent=a.map(([w,l],i)=>keep[i]?(l?w:'['+w+']'):'…').join(' ');
+const verdict=n===0?(!keep[1]?'The instruction has reversed. The opening word was lost.':!keep[4]?'The negative survives, but the timing is missing.':'The complete instruction survives.'):n===1?(keep[1]?'Weak signals rescue the correction.':'No trigger. A longer buffer alone cannot rescue this correction.'):(!keep[3]?'The TV survives while the verb “Hold” is lost.':'The request survives, and so does the TV. Clarity cannot identify the intended speaker.');
+el('diagnosis').textContent=keep.filter(Boolean).length+' of 6 blocks retained. '+verdict;
+}
+for(const id of ['scene','pre','tail','weak'])el(id).onchange=draw;
+el('reset').onclick=()=>{el('scene').value='0';for(const id of ['pre','tail','weak'])el(id).checked=false;draw()};draw();
+})();
+</script>
+<h3>First three minutes · Find the smallest useful change</h3>
+<ol><li>Start at the desk. Keep the threshold fixed and rescue “Don’t”. Then rescue “today”. Which control protects each boundary?</li><li>Move to the wrist with both context controls on. Explain the empty clip before changing the threshold.</li><li>Try the café. Find a setting that preserves “Hold the order” while dropping the TV. If none works, explain which additional signal you would need.</li></ol>
+<details><summary>Compare your results</summary><p>At the desk, pre-roll rescues “Don’t” and hangover rescues “today”. On the wrist, neither control helps until a trigger occurs. In the café the TV already crosses the stronger threshold. Every available setting retains it. A push-to-talk control can indicate intent. An array of microphones could help separate directions if the geometry and noise permit it. Neither solution follows automatically from increasing sensitivity.</p></details>
+<h3>Next three minutes · Choose a product mode</h3>
+<p>Your team proposes shipping the same setting for two products. The first is a hands-free kitchen timer. The second records agreed actions during a scheduled meeting. Write a recommendation for each. Name the most costly failure and one thing you would measure.</p>
+<details><summary>Model answer · Let the intended use drive the gate</summary><p>For the timer, use a local phrase detector, pre-roll and a second verification step. Watch for unintended starts during TV playback and missed commands over running water. A visible or spoken confirmation lets the user correct a mistake promptly.</p><p>For the meeting, offer an explicit session mode with participants’ agreement and a clear recording indicator. Preserve a continuous local recording during the session if permitted and feasible. Use the gate to schedule transcription or transmission. That allows a reviewer to recover a soft correction later. Measure whether the final action list preserves negations, dates and reversals. Set a retention limit and make deletion straightforward.</p><p>This choice carries a real cost. Continuous capture uses storage and power and retains more sound. If the use case prohibits that retention, offer deliberate capture or flag uncertainty rather than promising complete minutes.</p></details>
+<h3>Last three minutes · Critique a battery demonstration</h3>
+<p>A vendor shows a smaller detector retaining less audio and promises a full day of operation. Its test watch rested on a desk. The competing watch was worn during a commute. What would you change before accepting the claim?</p>
+<details><summary>Model answer · Separate algorithm quality from device energy</summary><p>First replay the same consented audio through both gates with the same recogniser and the same amount of surrounding context. Match the rate of retained critical phrases. Otherwise the apparent winner could save power simply by throwing away more useful audio.</p><p>Next run both versions on the same hardware under matched conditions, alternating their order. Log processor wake-ups, radio activity, stored duration and whole-device energy. Include a continuous-transfer baseline and a radio-disabled control. Keep screen use, battery condition and connection quality comparable.</p><p>Finally test across wearers, rooms, microphone orientations and movement. Keep new wearers separate from those used to adjust thresholds. Report the conditions where the design fails. A whole-day average can hide a recorder that fails precisely when the wearer starts walking.</p></details>
+<small id="evidence">21–26 MIN &nbsp; / &nbsp; RESEARCH WATCH</small>
+<h2>What did a watch on a desk actually prove?</h2>
+<p>In its <a href="https://machinelearning.apple.com/research/hey-siri">October 2017 description of the “Hey Siri” detector</a>, Apple documented a small first pass running on a low-power processor and a larger second pass after wake-up. The <a href="https://source.android.com/docs/core/audio/concurrent">Android platform guidance on concurrent audio capture</a> also describes devices where a DSP detects a trigger and the application processor takes over capture. Those examples show how the handoff can work. They make no claim about how long a modern meeting recorder will last.</p>
+<h3>20 December 2026 · A different trigger for wearables</h3>
+<p>In the <a href="https://arxiv.org/abs/2612.33478">Wren preprint</a> (<a href="https://papers.cool/arxiv/2612.33478">abstract mirror</a>), Jian Tian asks whether a watch should predict how understandable a passage will be to a speech recogniser. Wren uses a small neural network on an ESP32-S3 microcontroller. It learned from artificial audio mixtures labelled by a measure of speech intelligibility.</p>
+<p>The model uses a depthwise-separable convolution. In broad terms, one operation finds local patterns within each feature channel, then another mixes information across channels. Splitting the work can reduce the number of learned weights. The complete device still has to collect sound, prepare features, hold buffered samples and move data.</p>
+<section><small>WHAT THE AUTHOR REPORTED</small>
+<p><strong>Desk · 63.3 hours</strong><br>With five seconds of surrounding audio on each side, Wren retained 17.0% of the audio and Silero VAD retained 17.6% at the same target. The small gap fell within sampling uncertainty. The target was to retain 95% of characters a recogniser transcribed confidently.</p>
+<p><strong>Wrist · 3.1 hours on one wearer</strong><br>The corresponding shares rose to 37.2% and 43.5%. Both kept far more audio. The sample was too small to establish which performed better on wrists. A separate far-field meeting dataset favoured Silero.</p>
+<strong>Radio disabled</strong><br>The watch ran about 1.6 to 1.7 times as long when recording with its radio off. This control illustrates how much transmission mattered on that watch. It does not show that installing Wren produces that battery gain.</section>
+<p><strong>Read the target carefully.</strong> A recogniser may already struggle with a quiet “don’t”. If it fails to transcribe that word confidently in the full recording, the study’s retention target can overlook the loss. A small number of missing characters can have an outsized effect on a decision. Human-labelled critical phrases provide a complementary test.</p>
+<p><strong>Independent perspective.</strong> A <a href="https://arxiv.org/abs/2103.04792">separate study submitted 8 March 2021</a> trained a low-power detector specifically to signal the onset of speech. Its evaluation examined missed triggers and active time under noise using a model of the input electronics. That work reinforces the importance of choosing what the detector should optimise. It did not independently test Wren or its watch runtime.</p>
+<details><summary>One-minute challenge · Can the team advertise 95% meeting accuracy?</summary><p>No. The target concerns retention of text already transcribed confidently by another system. It leaves open whether the original recognition was correct, whether the speaker was identified and whether the summary preserved the decision. A meaningful claim would name the measured outcome, placement and recording conditions.</p></details>
+<p><strong>Outlook · Moderate confidence</strong> · Wearable teams may find a market for testing what their products miss in motion. A startup could supply consented recordings with critical words annotated and pair those tests with device energy measurements. I would reconsider if field trials show that microphone placement explains most failures and software changes rarely improve them.</p>
+<small id="trial">26–30 MIN &nbsp; / &nbsp; APPLY IT TODAY</small>
+<h2>How can I use it?</h2>
+<p>Use your own voice in a quiet space with no other people recorded. If your app has both manual and automatic recording, compare them. If it has only manual capture, use the timeline above and take the checklist to your next product demo.</p>
+<section><strong>Four-minute acceptance test</strong><ol>
+<li>Start manual recording, pause briefly, then say “Don’t ship the samples today.” Speak the first word softly. Follow with “Correction, ship them on Friday.”</li>
+<li>Repeat with automatic capture if available. Keep the microphone position and speaking volume as similar as possible.</li>
+<li>Listen to the beginning and end of both clips before reading the transcripts. Check for the negation, the correction and the final day.</li>
+<li>Compare the summary with the transcript. Note the earliest stage where meaning changed. Delete test clips when finished.</li></ol></section>
+<p><strong>Decide what to do next.</strong> If automatic mode repeatedly loses an opening that manual mode captures, use explicit recording for important sessions and ask about pre-roll. If both recordings sound muffled, test placement. If the audio is clear but the transcript is wrong, investigate recognition. Two spoken takes vary, so use this as a screening test before drawing a hardware conclusion.</p>
+<details><summary>Copyable prompt for evaluating a wearable</summary><blockquote style="margin:1em 0">Review the following wearable demo or test report. Identify which components stayed active, what caused the processor or radio to wake, and what the test measured directly. Separate audio retained, words recognised, decisions preserved and battery runtime. Flag missing controls, especially whether the device was worn. Recommend one experiment that could change the purchase decision. Mark unreported details as unknown.</blockquote></details>
+<details><summary>Glossary for a hardware review</summary><p><strong>Gate</strong> · A decision that controls downstream processing. <strong>DSP</strong> · A processor designed for signal operations. <strong>Pre-roll</strong> · Recent sound retained before a trigger. <strong>Hangover</strong> · Extra capture time after detection drops. <strong>Duty cycle</strong> · The fraction of time a component stays active. <strong>False wake</strong> · Activation for something outside the intended use.</p></details>
+<section class="lab"><strong>Rule of thumb</strong><p>Before paying for a smarter transcription model, listen to the exact clip it received. Test the quietest word that could change the decision.</p><strong>When it breaks down</strong><p>If the device discards audio before saving it, the saved clip cannot tell you what the microphone originally heard. Use a controlled reference recording or instrument the capture path. A longer buffer helps a late trigger only when a trigger eventually arrives.</p></section>
+<footer><nav id="actions" data-day="2027-01-01"></nav><p>Completion starts your review schedule in this browser.</p><a href="./">Return to the archive →</a></footer></article></main><script src="study.js"></script></body></html>
